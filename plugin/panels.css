@@ -70,23 +70,212 @@
 	letter-spacing: 0.3px;
 }
 .tg-table[data-role="tern-grafana.table"] .tg-h { font-weight: 500; letter-spacing: 0.25px; }
-/* TableNG's cell chrome: 6px padding each side and a 1px border. */
+/* TableNG's cell chrome: 6px padding each side and a 1px border. Its cells
+   clip text that does not fit, with no ellipsis (headers keep theirs). */
 .tg-table[data-role="tern-grafana.table"] .tg-c,
 .tg-table[data-role="tern-grafana.table"] .tg-h { padding-right: 7px; }
+.tg-table[data-role="tern-grafana.table"] .tg-c,
+.tg-table[data-role="tern-grafana.table"] .tg-c .sf-text { text-overflow: clip; }
 /* TableNG's digits are proportional, numeric columns too (tg-num is tabular). */
 .tg-table[data-role="tern-grafana.table"] .tg-num { font-variant-numeric: normal; }
 
 /* json-view cells (getJsonCellStyles): monospace, untracked. */
 .tgp-json { font-family: var(--mono, monospace); letter-spacing: 0; }
 
-/* table.autoColumnWidths on (tgp-fit): a column is the content width
-   computeContentAwareColWidths gives it (table.luau content_width, tgp-aw-N
-   setting --aw), its text cut short past it as in Grafana; with room left
-   (tgp-grow) it grows from there. */
+/* table.autoColumnWidths on (tgp-fit): every row (the headers' too) is a
+   flex line as wide as the card, or as the columns when they overflow it
+   (the table then scrolls in tg-wrap). An auto column starts at the content
+   width computeContentAwareColWidths gives it (table.luau content_width:
+   tgp-aw-N sets --aw), its text cut short past it as in Grafana, and grows
+   by its share of the leftover width (tgp-g-N sets --g, Grafana's
+   growthWeight x sqrt(content width)): flex-grow hands each item
+   leftover x share / total, as Grafana does. custom.width columns (tgp-cw-N)
+   stay put. */
+.tgp-fit .tg-table { display: flex; flex-direction: column; width: max-content; min-width: 100%; }
+.tgp-fit .tg-r { display: flex; }
 .tgp-fit .tg-h,
-.tgp-fit .tg-c { width: var(--aw, auto); }
-.tgp-fit.tgp-grow .tg-h,
-.tgp-fit.tgp-grow .tg-c { width: auto; min-width: var(--aw, 0); }
+.tgp-fit .tg-c { flex: var(--g, 0) 0 auto; width: var(--aw, auto); }
+.tgp-g-20{--g:20}
+.tgp-g-21{--g:21}
+.tgp-g-22{--g:22}
+.tgp-g-23{--g:23}
+.tgp-g-24{--g:24}
+.tgp-g-25{--g:25}
+.tgp-g-26{--g:26}
+.tgp-g-27{--g:27}
+.tgp-g-28{--g:28}
+.tgp-g-29{--g:29}
+.tgp-g-30{--g:30}
+.tgp-g-31{--g:31}
+.tgp-g-32{--g:32}
+.tgp-g-33{--g:33}
+.tgp-g-34{--g:34}
+.tgp-g-35{--g:35}
+.tgp-g-36{--g:36}
+.tgp-g-37{--g:37}
+.tgp-g-38{--g:38}
+.tgp-g-39{--g:39}
+.tgp-g-40{--g:40}
+.tgp-g-41{--g:41}
+.tgp-g-42{--g:42}
+.tgp-g-43{--g:43}
+.tgp-g-44{--g:44}
+.tgp-g-45{--g:45}
+.tgp-g-46{--g:46}
+.tgp-g-47{--g:47}
+.tgp-g-48{--g:48}
+.tgp-g-49{--g:49}
+.tgp-g-50{--g:50}
+.tgp-g-51{--g:51}
+.tgp-g-52{--g:52}
+.tgp-g-53{--g:53}
+.tgp-g-54{--g:54}
+.tgp-g-55{--g:55}
+.tgp-g-56{--g:56}
+.tgp-g-57{--g:57}
+.tgp-g-58{--g:58}
+.tgp-g-59{--g:59}
+.tgp-g-60{--g:60}
+.tgp-g-61{--g:61}
+.tgp-g-62{--g:62}
+.tgp-g-63{--g:63}
+.tgp-g-64{--g:64}
+.tgp-g-65{--g:65}
+.tgp-g-66{--g:66}
+.tgp-g-67{--g:67}
+.tgp-g-68{--g:68}
+.tgp-g-69{--g:69}
+.tgp-g-70{--g:70}
+.tgp-g-71{--g:71}
+.tgp-g-72{--g:72}
+.tgp-g-73{--g:73}
+.tgp-g-74{--g:74}
+.tgp-g-75{--g:75}
+.tgp-g-76{--g:76}
+.tgp-g-77{--g:77}
+.tgp-g-78{--g:78}
+.tgp-g-79{--g:79}
+.tgp-g-80{--g:80}
+.tgp-g-81{--g:81}
+.tgp-g-82{--g:82}
+.tgp-g-83{--g:83}
+.tgp-g-84{--g:84}
+.tgp-g-85{--g:85}
+.tgp-g-86{--g:86}
+.tgp-g-87{--g:87}
+.tgp-g-88{--g:88}
+.tgp-g-89{--g:89}
+.tgp-g-90{--g:90}
+.tgp-g-91{--g:91}
+.tgp-g-92{--g:92}
+.tgp-g-93{--g:93}
+.tgp-g-94{--g:94}
+.tgp-g-95{--g:95}
+.tgp-g-96{--g:96}
+.tgp-g-97{--g:97}
+.tgp-g-98{--g:98}
+.tgp-g-99{--g:99}
+.tgp-g-100{--g:100}
+.tgp-g-101{--g:101}
+.tgp-g-102{--g:102}
+.tgp-g-103{--g:103}
+.tgp-g-104{--g:104}
+.tgp-g-105{--g:105}
+.tgp-g-106{--g:106}
+.tgp-g-107{--g:107}
+.tgp-g-108{--g:108}
+.tgp-g-109{--g:109}
+.tgp-g-110{--g:110}
+.tgp-g-111{--g:111}
+.tgp-g-112{--g:112}
+.tgp-g-113{--g:113}
+.tgp-g-114{--g:114}
+.tgp-g-115{--g:115}
+.tgp-g-116{--g:116}
+.tgp-g-117{--g:117}
+.tgp-g-118{--g:118}
+.tgp-g-119{--g:119}
+.tgp-g-120{--g:120}
+.tgp-g-121{--g:121}
+.tgp-g-122{--g:122}
+.tgp-g-123{--g:123}
+.tgp-g-124{--g:124}
+.tgp-g-125{--g:125}
+.tgp-g-126{--g:126}
+.tgp-g-127{--g:127}
+.tgp-g-128{--g:128}
+.tgp-g-129{--g:129}
+.tgp-g-130{--g:130}
+.tgp-g-131{--g:131}
+.tgp-g-132{--g:132}
+.tgp-g-133{--g:133}
+.tgp-g-134{--g:134}
+.tgp-g-135{--g:135}
+.tgp-g-136{--g:136}
+.tgp-g-137{--g:137}
+.tgp-g-138{--g:138}
+.tgp-g-139{--g:139}
+.tgp-g-140{--g:140}
+.tgp-g-141{--g:141}
+.tgp-g-142{--g:142}
+.tgp-g-143{--g:143}
+.tgp-g-144{--g:144}
+.tgp-g-145{--g:145}
+.tgp-g-146{--g:146}
+.tgp-g-147{--g:147}
+.tgp-g-148{--g:148}
+.tgp-g-149{--g:149}
+.tgp-g-150{--g:150}
+.tgp-g-151{--g:151}
+.tgp-g-152{--g:152}
+.tgp-g-153{--g:153}
+.tgp-g-154{--g:154}
+.tgp-g-155{--g:155}
+.tgp-g-156{--g:156}
+.tgp-g-157{--g:157}
+.tgp-g-158{--g:158}
+.tgp-g-159{--g:159}
+.tgp-g-160{--g:160}
+.tgp-g-161{--g:161}
+.tgp-g-162{--g:162}
+.tgp-g-163{--g:163}
+.tgp-g-164{--g:164}
+.tgp-g-165{--g:165}
+.tgp-g-166{--g:166}
+.tgp-g-167{--g:167}
+.tgp-g-168{--g:168}
+.tgp-g-169{--g:169}
+.tgp-g-170{--g:170}
+.tgp-g-171{--g:171}
+.tgp-g-172{--g:172}
+.tgp-g-173{--g:173}
+.tgp-g-174{--g:174}
+.tgp-g-175{--g:175}
+.tgp-g-176{--g:176}
+.tgp-g-177{--g:177}
+.tgp-g-178{--g:178}
+.tgp-g-179{--g:179}
+.tgp-g-180{--g:180}
+.tgp-g-181{--g:181}
+.tgp-g-182{--g:182}
+.tgp-g-183{--g:183}
+.tgp-g-184{--g:184}
+.tgp-g-185{--g:185}
+.tgp-g-186{--g:186}
+.tgp-g-187{--g:187}
+.tgp-g-188{--g:188}
+.tgp-g-189{--g:189}
+.tgp-g-190{--g:190}
+.tgp-g-191{--g:191}
+.tgp-g-192{--g:192}
+.tgp-g-193{--g:193}
+.tgp-g-194{--g:194}
+.tgp-g-195{--g:195}
+.tgp-g-196{--g:196}
+.tgp-g-197{--g:197}
+.tgp-g-198{--g:198}
+.tgp-g-199{--g:199}
+.tgp-g-200{--g:200}
 .tgp-aw-50{--aw:50px}
 .tgp-aw-52{--aw:52px}
 .tgp-aw-54{--aw:54px}
@@ -382,20 +571,8 @@
 .tgp-table .tg-h { min-width: 0; }
 .tgp-table .tg-table { grid-template-columns: repeat(var(--tgp-n), minmax(auto, max-content)); }
 
-/* The table panel's grid (tgp-fit) as TableNG sizes it
-   (computeContentAwareColWidths): every column is as wide as its content and
-   header (tgp-aw-N; an auto column's text is capped at 400px by tgp-cv,
-   custom.width and custom.minWidth are set on its cells below, a gauge cell
-   is 150px or its header), never squeezed into
-   the card: a table wider than the card scrolls sideways in tg-wrap. Tern's
-   grid shrinks a minmax(auto, max-content) track to 0 whatever min-width
-   its cells ask for, so the tracks are plain max-content. Without
-   fixed-width columns (tgp-grow) the columns also share the leftover width,
-   as TableNG grows its auto columns to fill the panel; a stretched
-   custom.width track would leave a gap beside its fixed cells, so tables
-   with one stay packed left. */
-.tgp-fit .tg-table { grid-template-columns: repeat(var(--tgp-n), max-content); }
-.tgp-fit.tgp-grow .tg-table { justify-content: normal; grid-template-columns: repeat(var(--tgp-n), minmax(max-content, auto)); }
+/* The table panel's grid with table.autoColumnWidths on (tgp-fit) is drawn
+   with flex rows: see tgp-aw-N above. */
 
 /* The table panel's grid with table.autoColumnWidths off (tgp-even,
    computeColWidths): the columns share the card's width, a custom.width one
@@ -529,7 +706,7 @@
    400px (TableNG MAX_AUTO_WIDTH); custom.width fixes a column (tgp-cw-N,
    N x 10px, with tgp-wfix lifting that cap), as its content width does
    (tgp-aw-N); custom.minWidth floors it (tgp-cmin-N). */
-.tgp-cv { max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tgp-cv { max-width: 400px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
 .tgp-wfix .tgp-cv { max-width: none; }
 
 /* Data links: the cell reads as a link. */

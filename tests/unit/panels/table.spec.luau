@@ -462,17 +462,16 @@ describe("table cell options", function()
 
 	-- TableNG sizes columns by the server's table.autoColumnWidths flag
 	-- (useColWidths). On (Grafana Cloud), computeContentAwareColWidths: every
-	-- auto column to its content width (tgp-aw-N), a table wider than the
-	-- panel scrolls (panels.css tgp-fit: max-content tracks); the incident list
-	-- (custom.width 300 Title, 170 dates, dev dashboard tern-v08-pietable panel
-	-- 2) squeezed its auto columns to 'Resol...' and 'Criti...' instead, and
-	-- its gauge columns took 228px where Grafana gives the graphical default
-	-- (150px) or the header ("Time to discovery" and its sort icon: 179px).
-	-- custom.minWidth floors a column (Labels: 300). Only a table without a
-	-- custom.width column (panel 3) grows its columns into the leftover width
-	-- (tgp-grow): a stretched fixed track would leave a gap beside its cells.
-	-- Off (Grafana's default), computeColWidths: the auto columns share the
-	-- width at least 150px or custom.minWidth each (tgp-even).
+	-- auto column starts at its content width (tgp-aw-N) and takes a share of
+	-- any leftover width (tgp-g-N), a table wider than the panel scrolls
+	-- (panels.css tgp-fit: flex rows); the incident list (custom.width 300
+	-- Title, 170 dates, dev dashboard tern-v08-pietable panel 2) squeezed its
+	-- auto columns to 'Resol...' and 'Criti...' instead, and its gauge columns
+	-- took 228px where Grafana gives the graphical default (150px) or the
+	-- header ("Time to discovery" and its sort icon: 179px). custom.minWidth
+	-- floors a column (Labels: 300). Off (Grafana's default),
+	-- computeColWidths: the auto columns share the width at least 150px or
+	-- custom.minWidth each (tgp-even).
 	describe("column widths", function()
 		local panels: { [number]: any } = {}
 		for _, p in S.decode("grafana/13.3.1/dashboard_tern_v08_pietable.json").dashboard.panels do
@@ -495,15 +494,45 @@ describe("table cell options", function()
 			end).p.class
 		end
 
-		it("sizes columns to content and grows them only without a fixed width with the flag on", function()
+		it("sizes columns to content with a share of the leftover width with the flag on", function()
 			local list = view(2, true)
 			expect(wrapper(list)).toBe("tgp-table tgp-fit")
 			expect(headClass(list, "Title")).toBe("tg-h tgp-cw-30 tgp-wfix")
 			expect(headClass(list, "Start date")).toBe("tg-h tgp-cw-17 tgp-wfix")
-			expect(headClass(list, "Status")).toBe("tg-h tgp-aw-104")
-			expect(headClass(list, "Time to discovery")).toBe("tg-h tgp-aw-180")
-			expect(headClass(list, "Labels")).toBe("tg-h tgp-aw-300")
-			expect(wrapper(view(3, true))).toBe("tgp-table tgp-fit tgp-grow")
+			-- growthWeight x sqrt(width) in tenths: a string column 1 x
+			-- sqrt(103), a number column 0.35 x sqrt(179).
+			expect(headClass(list, "Status")).toBe("tg-h tgp-aw-104 tgp-g-101")
+			expect(headClass(list, "Time to discovery")).toBe("tg-h tgp-aw-180 tgp-g-47")
+			expect(headClass(list, "Labels")).toBe("tg-h tgp-aw-300 tgp-g-173")
+		end)
+
+		-- Grafana 13's render of tern-cells' Battery status at 1438px (1421px
+		-- of columns): Device 280, Site 326, Charge 206, Load 206, Remaining
+		-- 155, Health 121, AC lost 128. Tern grew every column by the same
+		-- amount (Charge and Load 227, Health 160); flexbox hands each column
+		-- leftover x grow / total grows, which from these classes lands
+		-- within 3px of Grafana's.
+		it("shares the leftover width as Grafana does", function()
+			local panel, frames = cells("13.3.1", 1)
+			local opts = table.clone(OPTS)
+			opts.features = { ["table.autoColumnWidths"] = true }
+			local node = Table.view(panel, frames, env, opts)
+			local want = { 280, 326, 206, 206, 155, 121, 128 }
+			local base, grow = {}, {}
+			for i, head in { "Device", "Site", "Charge", "Load", "Remaining", "Health", "AC lost" } do
+				local class = headClass(node, head)
+				base[i] = tonumber(string.match(class, "tgp%-aw%-(%d+)")) :: number
+				grow[i] = tonumber(string.match(class, "tgp%-g%-(%d+)")) :: number
+			end
+			local used, shares = 0, 0
+			for i in want do
+				used += base[i]
+				shares += grow[i]
+			end
+			for i, w in want do
+				local got = base[i] + (1421 - used) * grow[i] / shares
+				expect(math.abs(got - w) <= 3).toBe(true)
+			end
 		end)
 
 		-- Grafana 13's render of public dashboard 11074's Server Resource
