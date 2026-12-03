@@ -30,13 +30,15 @@ for _, c in Z.CASES do
 				table.insert(got, string.format("%s %d %s", r.eventid, r.severity, r.host or ""))
 			end
 			-- Grafana lists the two problems both targets return twice, as its render shows.
+			local disaster = Z.eventid(c, "Transit nni-edge-ord down")
+			local high = Z.eventid(c, "Transit nni-edge-dfw saturated")
 			expect(got).toEqual({
-				"27 5 nni-edge-ord",
-				"27 5 nni-edge-ord",
-				"26 4 nni-edge-dfw",
-				"26 4 nni-edge-dfw",
-				"18 3 nni-edge-ord",
-				"25 2 nni-edge-dfw",
+				disaster .. " 5 nni-edge-ord",
+				disaster .. " 5 nni-edge-ord",
+				high .. " 4 nni-edge-dfw",
+				high .. " 4 nni-edge-dfw",
+				Z.eventid(c, "Memory pressure on nni-edge-ord") .. " 3 nni-edge-ord",
+				Z.eventid(c, "High CPU on nni-edge-dfw") .. " 2 nni-edge-dfw",
 			})
 		end)
 

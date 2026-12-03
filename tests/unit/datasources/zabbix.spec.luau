@@ -97,13 +97,23 @@ for _, c in CASES do
 					)
 				end
 			end
-			-- Target B (tag Priority:1) then target A (severities, limit 5), as the browser joins them.
-			expect(rows[1]).toBe(
-				"27|5|Transit nni-edge-ord down|Priority:1,description:NNI-ACME-ORD: Chicago transit,component:network"
-			)
-			expect(rows[2]).toBe(
-				"26|4|Transit nni-edge-dfw saturated|Priority:1,description:NNI-ACME-DFW: Dallas transit,component:network"
-			)
+			-- Target B (tag Priority:1) then target A (severities, limit 5), as the browser joins them;
+			-- each target's problems newest event first, as problem.get sorts them.
+			local priority = {
+				{
+					id = Z.eventid(c, "Transit nni-edge-ord down"),
+					row = "|5|Transit nni-edge-ord down|Priority:1,description:NNI-ACME-ORD: Chicago transit,component:network",
+				},
+				{
+					id = Z.eventid(c, "Transit nni-edge-dfw saturated"),
+					row = "|4|Transit nni-edge-dfw saturated|Priority:1,description:NNI-ACME-DFW: Dallas transit,component:network",
+				},
+			}
+			table.sort(priority, function(a, b)
+				return (tonumber(a.id) :: number) > (tonumber(b.id) :: number)
+			end)
+			expect(rows[1]).toBe(priority[1].id .. priority[1].row)
+			expect(rows[2]).toBe(priority[2].id .. priority[2].row)
 			expect(#rows > 2).toBe(true)
 		end)
 

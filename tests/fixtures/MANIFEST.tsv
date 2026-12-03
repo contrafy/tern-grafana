@@ -291,6 +291,41 @@ grafana/11.6.16/zabbix70_triggers_severity_5.json	POST	/api/datasources/uid/zabb
 grafana/11.6.16/zabbix70_triggers_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-11-09T20:50:07Z	11.6.16	grafana/11.6.16/zabbix70_triggers_unacked.request.json
 grafana/11.6.16/zabbix70_users.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-11-09T20:50:07Z	11.6.16	grafana/11.6.16/zabbix70_users.request.json
 grafana/11.6.16/zabbix70_version.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-11-09T20:50:07Z	11.6.16	grafana/11.6.16/zabbix70_version.request.json
+grafana/11.6.16/zabbix80_ds_query_1.json	POST	/api/ds/query	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_ds_query_1.request.json
+grafana/11.6.16/zabbix80_ds_query_3.json	POST	/api/ds/query	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_ds_query_3.request.json
+grafana/11.6.16/zabbix80_ds_query_4.json	POST	/api/ds/query	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_ds_query_4.request.json
+grafana/11.6.16/zabbix80_error_invalid_params.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	500	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_error_invalid_params.request.json
+grafana/11.6.16/zabbix80_groups.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_groups.request.json
+grafana/11.6.16/zabbix80_hosts_all.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_hosts_all.request.json
+grafana/11.6.16/zabbix80_hosts_netbox.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_hosts_netbox.request.json
+grafana/11.6.16/zabbix80_pc_severity_0.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_pc_severity_0.request.json
+grafana/11.6.16/zabbix80_pc_severity_1.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_pc_severity_1.request.json
+grafana/11.6.16/zabbix80_pc_severity_2.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_pc_severity_2.request.json
+grafana/11.6.16/zabbix80_pc_severity_3.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_pc_severity_3.request.json
+grafana/11.6.16/zabbix80_pc_severity_4.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_pc_severity_4.request.json
+grafana/11.6.16/zabbix80_pc_severity_5.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_pc_severity_5.request.json
+grafana/11.6.16/zabbix80_pc_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_pc_unacked.request.json
+grafana/11.6.16/zabbix80_problems_list_priority.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_problems_list_priority.request.json
+grafana/11.6.16/zabbix80_problems_list_severities.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:48Z	11.6.16	grafana/11.6.16/zabbix80_problems_list_severities.request.json
+grafana/11.6.16/zabbix80_problems_severity_0.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_problems_severity_0.request.json
+grafana/11.6.16/zabbix80_problems_severity_1.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_problems_severity_1.request.json
+grafana/11.6.16/zabbix80_problems_severity_2.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_problems_severity_2.request.json
+grafana/11.6.16/zabbix80_problems_severity_3.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_problems_severity_3.request.json
+grafana/11.6.16/zabbix80_problems_severity_4.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_problems_severity_4.request.json
+grafana/11.6.16/zabbix80_problems_severity_5.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_problems_severity_5.request.json
+grafana/11.6.16/zabbix80_problems_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_problems_unacked.request.json
+grafana/11.6.16/zabbix80_proxies.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_proxies.request.json
+grafana/11.6.16/zabbix80_triggers_list_priority.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_triggers_list_priority.request.json
+grafana/11.6.16/zabbix80_triggers_list_severities.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:48Z	11.6.16	grafana/11.6.16/zabbix80_triggers_list_severities.request.json
+grafana/11.6.16/zabbix80_triggers_severity_0.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_triggers_severity_0.request.json
+grafana/11.6.16/zabbix80_triggers_severity_1.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_triggers_severity_1.request.json
+grafana/11.6.16/zabbix80_triggers_severity_2.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_triggers_severity_2.request.json
+grafana/11.6.16/zabbix80_triggers_severity_3.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_triggers_severity_3.request.json
+grafana/11.6.16/zabbix80_triggers_severity_4.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_triggers_severity_4.request.json
+grafana/11.6.16/zabbix80_triggers_severity_5.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:47Z	11.6.16	grafana/11.6.16/zabbix80_triggers_severity_5.request.json
+grafana/11.6.16/zabbix80_triggers_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_triggers_unacked.request.json
+grafana/11.6.16/zabbix80_users.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_users.request.json
+grafana/11.6.16/zabbix80_version.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:46Z	11.6.16	grafana/11.6.16/zabbix80_version.request.json
 grafana/12.4.12/alerting_am_alert_groups.json	GET	/api/alertmanager/grafana/api/v2/alerts/groups	200	2026-10-09T20:31:45Z	12.4.12	-
 grafana/12.4.12/alerting_am_alerts.json	GET	/api/alertmanager/grafana/api/v2/alerts	200	2026-10-09T20:31:45Z	12.4.12	-
 grafana/12.4.12/alerting_am_alerts_silenced.json	GET	/api/alertmanager/grafana/api/v2/alerts?silenced=true	200	2026-10-09T20:31:47Z	12.4.12	-
@@ -540,6 +575,41 @@ grafana/12.4.12/zabbix70_triggers_severity_5.json	POST	/api/datasources/uid/zabb
 grafana/12.4.12/zabbix70_triggers_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-11-09T20:50:00Z	12.4.12	grafana/12.4.12/zabbix70_triggers_unacked.request.json
 grafana/12.4.12/zabbix70_users.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-11-09T20:49:59Z	12.4.12	grafana/12.4.12/zabbix70_users.request.json
 grafana/12.4.12/zabbix70_version.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-11-09T20:49:59Z	12.4.12	grafana/12.4.12/zabbix70_version.request.json
+grafana/12.4.12/zabbix80_ds_query_1.json	POST	/api/ds/query	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_ds_query_1.request.json
+grafana/12.4.12/zabbix80_ds_query_3.json	POST	/api/ds/query	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_ds_query_3.request.json
+grafana/12.4.12/zabbix80_ds_query_4.json	POST	/api/ds/query	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_ds_query_4.request.json
+grafana/12.4.12/zabbix80_error_invalid_params.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	500	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_error_invalid_params.request.json
+grafana/12.4.12/zabbix80_groups.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_groups.request.json
+grafana/12.4.12/zabbix80_hosts_all.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_hosts_all.request.json
+grafana/12.4.12/zabbix80_hosts_netbox.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_hosts_netbox.request.json
+grafana/12.4.12/zabbix80_pc_severity_0.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_pc_severity_0.request.json
+grafana/12.4.12/zabbix80_pc_severity_1.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_pc_severity_1.request.json
+grafana/12.4.12/zabbix80_pc_severity_2.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_pc_severity_2.request.json
+grafana/12.4.12/zabbix80_pc_severity_3.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_pc_severity_3.request.json
+grafana/12.4.12/zabbix80_pc_severity_4.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_pc_severity_4.request.json
+grafana/12.4.12/zabbix80_pc_severity_5.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_pc_severity_5.request.json
+grafana/12.4.12/zabbix80_pc_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_pc_unacked.request.json
+grafana/12.4.12/zabbix80_problems_list_priority.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_problems_list_priority.request.json
+grafana/12.4.12/zabbix80_problems_list_severities.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:34Z	12.4.12	grafana/12.4.12/zabbix80_problems_list_severities.request.json
+grafana/12.4.12/zabbix80_problems_severity_0.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_problems_severity_0.request.json
+grafana/12.4.12/zabbix80_problems_severity_1.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_problems_severity_1.request.json
+grafana/12.4.12/zabbix80_problems_severity_2.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_problems_severity_2.request.json
+grafana/12.4.12/zabbix80_problems_severity_3.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_problems_severity_3.request.json
+grafana/12.4.12/zabbix80_problems_severity_4.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_problems_severity_4.request.json
+grafana/12.4.12/zabbix80_problems_severity_5.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_problems_severity_5.request.json
+grafana/12.4.12/zabbix80_problems_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_problems_unacked.request.json
+grafana/12.4.12/zabbix80_proxies.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_proxies.request.json
+grafana/12.4.12/zabbix80_triggers_list_priority.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_triggers_list_priority.request.json
+grafana/12.4.12/zabbix80_triggers_list_severities.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:34Z	12.4.12	grafana/12.4.12/zabbix80_triggers_list_severities.request.json
+grafana/12.4.12/zabbix80_triggers_severity_0.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_triggers_severity_0.request.json
+grafana/12.4.12/zabbix80_triggers_severity_1.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_triggers_severity_1.request.json
+grafana/12.4.12/zabbix80_triggers_severity_2.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_triggers_severity_2.request.json
+grafana/12.4.12/zabbix80_triggers_severity_3.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_triggers_severity_3.request.json
+grafana/12.4.12/zabbix80_triggers_severity_4.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_triggers_severity_4.request.json
+grafana/12.4.12/zabbix80_triggers_severity_5.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:33Z	12.4.12	grafana/12.4.12/zabbix80_triggers_severity_5.request.json
+grafana/12.4.12/zabbix80_triggers_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_triggers_unacked.request.json
+grafana/12.4.12/zabbix80_users.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_users.request.json
+grafana/12.4.12/zabbix80_version.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:24:32Z	12.4.12	grafana/12.4.12/zabbix80_version.request.json
 grafana/13.3.1/alerting_am_alert_groups.json	GET	/api/alertmanager/grafana/api/v2/alerts/groups	200	2026-11-11T16:22:49Z	13.3.1	-
 grafana/13.3.1/alerting_am_alerts.json	GET	/api/alertmanager/grafana/api/v2/alerts	200	2026-11-11T16:22:49Z	13.3.1	-
 grafana/13.3.1/alerting_am_alerts_silenced.json	GET	/api/alertmanager/grafana/api/v2/alerts?silenced=true	200	2026-11-11T16:22:51Z	13.3.1	-
@@ -792,6 +862,41 @@ grafana/13.3.1/zabbix70_triggers_severity_5.json	POST	/api/datasources/uid/zabbi
 grafana/13.3.1/zabbix70_triggers_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-11-11T16:23:00Z	13.3.1	grafana/13.3.1/zabbix70_triggers_unacked.request.json
 grafana/13.3.1/zabbix70_users.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-11-11T16:23:00Z	13.3.1	grafana/13.3.1/zabbix70_users.request.json
 grafana/13.3.1/zabbix70_version.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-11-11T16:22:59Z	13.3.1	grafana/13.3.1/zabbix70_version.request.json
+grafana/13.3.1/zabbix80_ds_query_1.json	POST	/api/ds/query	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_ds_query_1.request.json
+grafana/13.3.1/zabbix80_ds_query_3.json	POST	/api/ds/query	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_ds_query_3.request.json
+grafana/13.3.1/zabbix80_ds_query_4.json	POST	/api/ds/query	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_ds_query_4.request.json
+grafana/13.3.1/zabbix80_error_invalid_params.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	500	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_error_invalid_params.request.json
+grafana/13.3.1/zabbix80_groups.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_groups.request.json
+grafana/13.3.1/zabbix80_hosts_all.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_hosts_all.request.json
+grafana/13.3.1/zabbix80_hosts_netbox.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_hosts_netbox.request.json
+grafana/13.3.1/zabbix80_pc_severity_0.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_pc_severity_0.request.json
+grafana/13.3.1/zabbix80_pc_severity_1.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_pc_severity_1.request.json
+grafana/13.3.1/zabbix80_pc_severity_2.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_pc_severity_2.request.json
+grafana/13.3.1/zabbix80_pc_severity_3.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_pc_severity_3.request.json
+grafana/13.3.1/zabbix80_pc_severity_4.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_pc_severity_4.request.json
+grafana/13.3.1/zabbix80_pc_severity_5.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_pc_severity_5.request.json
+grafana/13.3.1/zabbix80_pc_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_pc_unacked.request.json
+grafana/13.3.1/zabbix80_problems_list_priority.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_problems_list_priority.request.json
+grafana/13.3.1/zabbix80_problems_list_severities.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_problems_list_severities.request.json
+grafana/13.3.1/zabbix80_problems_severity_0.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_problems_severity_0.request.json
+grafana/13.3.1/zabbix80_problems_severity_1.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_problems_severity_1.request.json
+grafana/13.3.1/zabbix80_problems_severity_2.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_problems_severity_2.request.json
+grafana/13.3.1/zabbix80_problems_severity_3.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_problems_severity_3.request.json
+grafana/13.3.1/zabbix80_problems_severity_4.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_problems_severity_4.request.json
+grafana/13.3.1/zabbix80_problems_severity_5.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_problems_severity_5.request.json
+grafana/13.3.1/zabbix80_problems_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_problems_unacked.request.json
+grafana/13.3.1/zabbix80_proxies.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_proxies.request.json
+grafana/13.3.1/zabbix80_triggers_list_priority.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_triggers_list_priority.request.json
+grafana/13.3.1/zabbix80_triggers_list_severities.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_triggers_list_severities.request.json
+grafana/13.3.1/zabbix80_triggers_severity_0.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_triggers_severity_0.request.json
+grafana/13.3.1/zabbix80_triggers_severity_1.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_triggers_severity_1.request.json
+grafana/13.3.1/zabbix80_triggers_severity_2.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_triggers_severity_2.request.json
+grafana/13.3.1/zabbix80_triggers_severity_3.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_triggers_severity_3.request.json
+grafana/13.3.1/zabbix80_triggers_severity_4.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_triggers_severity_4.request.json
+grafana/13.3.1/zabbix80_triggers_severity_5.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:03Z	13.3.1	grafana/13.3.1/zabbix80_triggers_severity_5.request.json
+grafana/13.3.1/zabbix80_triggers_unacked.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_triggers_unacked.request.json
+grafana/13.3.1/zabbix80_users.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_users.request.json
+grafana/13.3.1/zabbix80_version.json	POST	/api/datasources/uid/zabbix/resources/zabbix-api	200	2026-12-03T05:25:02Z	13.3.1	grafana/13.3.1/zabbix80_version.request.json
 incident/dashboard.json	GET	/api/dashboards/uid/incident-insights (synthetic, shape of an Incident Insights dashboard)	200	2026-11-09T00:00:00Z	synthetic	-
 incident/ds_query_incidents.json	POST	/api/ds/query queryType incidents (synthetic, recorded schema of grafana-incident-datasource 0.133.0)	200	2026-11-09T00:00:00Z	synthetic	-
 incident/ds_query_invalid.json	POST	/api/ds/query queryString "or(unsupported query name)" (synthetic, recorded error of 0.133.0)	400	2026-11-09T00:00:00Z	synthetic	-
@@ -973,6 +1078,23 @@ promtool/3.15.0/query_series.txt	CLI	promtool query series --match=up http://pro
 promtool/3.15.0/query_series_json.txt	CLI	promtool query series -o json --match=up http://prometheus3:9090	0	2026-10-09T20:39:11Z	3.15.0	-
 promtool/3.15.0/test_rules_fail.txt	CLI	promtool test rules /etc/prometheus/promtool/rules-test-fail.yml	1	2026-10-09T20:31:58Z	3.15.0	-
 promtool/3.15.0/test_rules_pass.txt	CLI	promtool test rules /etc/prometheus/promtool/rules-test-pass.yml	0	2026-10-09T20:31:57Z	3.15.0	-
+promtool/3.16.0/check_config.txt	CLI	promtool check config /etc/prometheus/prometheus.yml	0	2026-12-03T04:23:11Z	3.16.0	-
+promtool/3.16.0/check_rules_bad.txt	CLI	promtool check rules /etc/prometheus/promtool/rules-bad.yml	1	2026-12-03T04:23:11Z	3.16.0	-
+promtool/3.16.0/check_rules_good.txt	CLI	promtool check rules /etc/prometheus/rules/recording.yml /etc/prometheus/rules/alerts.yml	0	2026-12-03T04:23:11Z	3.16.0	-
+promtool/3.16.0/query_error.txt	CLI	promtool query instant http://prometheus3:9090 sum(up	1	2026-12-03T04:23:08Z	3.16.0	-
+promtool/3.16.0/query_instant.txt	CLI	promtool query instant http://prometheus3:9090 sum by (job) (up)	0	2026-12-03T04:23:06Z	3.16.0	-
+promtool/3.16.0/query_instant_json.txt	CLI	promtool query instant -o json http://prometheus3:9090 sum by (job) (up)	0	2026-12-03T04:23:07Z	3.16.0	-
+promtool/3.16.0/query_instant_vector_metric.txt	CLI	promtool query instant http://prometheus3:9090 up	0	2026-12-03T04:23:08Z	3.16.0	-
+promtool/3.16.0/query_labels.txt	CLI	promtool query labels http://prometheus3:9090 job	0	2026-12-03T04:23:10Z	3.16.0	-
+promtool/3.16.0/query_labels_json.txt	CLI	promtool query labels -o json http://prometheus3:9090 job	0	2026-12-03T04:23:10Z	3.16.0	-
+promtool/3.16.0/query_range.txt	CLI	promtool query range --start=1796271420 --end=1796271720 --step=60s http://prometheus3:9090 sum by (job) (up)	0	2026-12-03T04:23:07Z	3.16.0	-
+promtool/3.16.0/query_range_json.txt	CLI	promtool query range -o json --start=1796271420 --end=1796271720 --step=60s http://prometheus3:9090 sum by (job) (up)	0	2026-12-03T04:23:07Z	3.16.0	-
+promtool/3.16.0/query_refused.txt	CLI	promtool query instant http://127.0.0.1:1 up	1	2026-12-03T04:23:08Z	3.16.0	-
+promtool/3.16.0/query_scalar.txt	CLI	promtool query instant http://prometheus3:9090 scalar(sum(up))	0	2026-12-03T04:23:09Z	3.16.0	-
+promtool/3.16.0/query_series.txt	CLI	promtool query series --match=up http://prometheus3:9090	0	2026-12-03T04:23:09Z	3.16.0	-
+promtool/3.16.0/query_series_json.txt	CLI	promtool query series -o json --match=up http://prometheus3:9090	0	2026-12-03T04:23:09Z	3.16.0	-
+promtool/3.16.0/test_rules_fail.txt	CLI	promtool test rules /etc/prometheus/promtool/rules-test-fail.yml	1	2026-12-03T04:23:12Z	3.16.0	-
+promtool/3.16.0/test_rules_pass.txt	CLI	promtool test rules /etc/prometheus/promtool/rules-test-pass.yml	0	2026-12-03T04:23:12Z	3.16.0	-
 tempo/2.10.8/buildinfo.json	GET	/api/status/buildinfo	200	2026-10-09T20:32:03Z	2.10.8	-
 tempo/2.10.8/echo.txt	GET	/api/echo	200	2026-10-09T20:32:03Z	2.10.8	-
 tempo/2.10.8/metrics_query_range.json	GET	/api/metrics/query_range?q=%7B%7D%20%7C%20rate%28%29%20by%20%28resource.service.name%29&start=1791576998&end=1791577898&step=60s	200	2026-10-09T20:32:03Z	2.10.8	-

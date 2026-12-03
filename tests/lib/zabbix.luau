@@ -165,9 +165,21 @@ local function run(c: Case, targets: { any }, dsq: any?, over: { [string]: any }
 	return outcome, rounds
 end
 
+-- The event id the case's Zabbix gave the problem named `name` (event ids
+-- depend on what the server did before; names come from the seed).
+local function eventid(c: Case, name: string): string
+	for _, p in json.decode(Fixtures.read(fixture(c, "problems_list_severities") .. ".json")).result do
+		if p.name == name then
+			return p.eventid
+		end
+	end
+	error("no problem " .. name .. " on " .. c.name)
+end
+
 M.CASES = CASES
 M.case = case
 M.fixture = fixture
+M.eventid = eventid
 M.API = API
 M.DS = DS
 M.canon = canon
