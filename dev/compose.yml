@@ -79,7 +79,7 @@ services:
     healthcheck: *grafana-health
 
   renderer:
-    image: grafana/grafana-image-renderer:v5.12.7
+    image: grafana/grafana-image-renderer:v5.12.12
     environment:
       GOMEMLIMIT: 1GiB
       # The default token for grafana12, a local-only one for grafana13.
@@ -163,7 +163,7 @@ services:
       - ./tempo:/etc/tempo:ro
 
   node-exporter:
-    image: quay.io/prometheus/node-exporter:v1.12.1
+    image: quay.io/prometheus/node-exporter:v1.13.1
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9100/metrics"]
       interval: 5s
@@ -184,7 +184,7 @@ services:
   # OTLP traces into Tempo. Tempo's metrics generator turns them into span metrics with
   # exemplars (label traceID) remote-written to both Prometheus servers.
   tracegen-frontend:
-    image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.163.0
+    image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.166.0
     depends_on: [tempo]
     command:
       - traces
@@ -198,7 +198,7 @@ services:
       - --telemetry-attributes=http.route="/checkout"
 
   tracegen-payments:
-    image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.163.0
+    image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.166.0
     depends_on: [tempo]
     command:
       - traces

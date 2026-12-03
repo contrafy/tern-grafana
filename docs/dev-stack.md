@@ -31,16 +31,16 @@ All published ports bind to `127.0.0.1`.
 | grafana12 | `grafana/grafana:12.4.16` (digest pinned) | 3000 | Uses the image renderer. Feature toggle `newGauge` on (the 12.4 gauge: shape, segments, sparkline, effects). |
 | grafana11 | `grafana/grafana:11.6.16` (digest pinned) | 3011 | Deliberately without a renderer, so the "no renderer" path is real. |
 | grafana13 | `grafana/grafana:13.3.2` (digest pinned) | 3013 | Uses the image renderer (with a local renderer token: 13 refuses the default one). New gauge and new dashboard layouts are on by default; feature toggle `table.autoColumnWidths` on (Grafana Cloud sizes table columns to their content). The latest stable 13.x (no 13.4 image is published yet; see "Grafana 13.4" below). |
-| renderer | `grafana/grafana-image-renderer:v5.12.7` | internal 8081 | Grafana 12 and 13; accepts the default token (12) and `tern-dev-renderer` (13). |
+| renderer | `grafana/grafana-image-renderer:v5.12.12` | internal 8081 | Grafana 12 and 13; accepts the default token (12) and `tern-dev-renderer` (13). |
 | prometheus3 | `quay.io/prometheus/prometheus:v3.16.0` (digest pinned) | 9090 | Exemplar storage, remote-write receiver. |
 | prometheus2 | `prom/prometheus:v2.53.5` (digest pinned) | 9091 | 2.53 LTS, same config and rules as prometheus3. Docker Hub's copy of the quay.io image, so dependabot (`.github/dependabot.yml`) can limit it to 2.53.x patches without holding back prometheus3. |
 | alertmanager | `quay.io/prometheus/alertmanager:v0.35.1` (digest pinned) | 9093 | Receives from both Prometheus servers and every Grafana. |
 | loki | `grafana/loki:3.7.11` | 3100 | Volume API enabled. |
 | tempo | `grafana/tempo:3.1.1` | 3200 | Single binary (live store, backend worker; no ingester or compactor in 3.x); OTLP gRPC/HTTP internal (4317/4318); metrics generator on. |
-| node-exporter | `quay.io/prometheus/node-exporter:v1.12.1` | internal | Scrape target. |
+| node-exporter | `quay.io/prometheus/node-exporter:v1.13.1` | internal | Scrape target. |
 | postgres | `postgres:18.7-alpine` (digest pinned) | internal 5432 | Seeded once from `dev/postgres/init.sql`; datasource `postgres` in every Grafana; also holds the Zabbix profile's database, which is why it stays on 18 (see "Server behavior" below; dependabot offers 18.x only). Data in the image's anonymous volume (`/var/lib/postgresql`). Postgres refuses a data directory from another major version, so when the existing container's major differs from the pinned one, `up` and `zabbix` remove it with its volume and let it reseed (rerun `zabbix` afterwards). |
 | loggen | `quay.io/curl/curl:8.23.0` | none | `dev/generators/loggen.sh`: labeled logs every 2 s, plus one line per recent Tempo trace every 10 s. |
-| tracegen-frontend, tracegen-payments | `ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.163.0` | none | OTLP traces; payments spans carry error status. |
+| tracegen-frontend, tracegen-payments | `ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.166.0` | none | OTLP traces; payments spans carry error status. |
 | logcli | `grafana/logcli:3.7.11` | none | Profile `tools`; only used by `capture` via `docker compose run`. Kept at Loki's version (and so are the e2e wrappers in `tests/e2e/lib.sh`). |
 | jsonapi | `busybox:1.38.0-musl` (digest pinned) | internal 8080 | Static OpenWeatherMap-like documents from `dev/json/` for the JSON API datasources. |
 | zabbix-server, zabbix-web, zabbix-agent | `zabbix/zabbix-{server-pgsql,web-nginx-pgsql,agent2}:alpine-8.0.0` (digests pinned) | web 18080 | Profile `zabbix`, opt-in: `sh scripts/stack.sh zabbix`. Database `zabbix` in the postgres service (created by the server image on first start). Admin / `zabbix`. |
