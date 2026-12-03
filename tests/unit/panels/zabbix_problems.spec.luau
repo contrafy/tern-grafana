@@ -72,7 +72,7 @@ for _, c in Z.CASES do
 end
 
 describe("Zabbix Problems panel", function()
-	local c = Z.case("12.4.12", "70")
+	local c = Z.case("12.4.16", "70")
 
 	it("colors tags by EventTag.tsx's hash of the lower-cased tag name", function()
 		-- Expected values from the browser's own djb2 (JavaScript, 32-bit shifts).

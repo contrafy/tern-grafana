@@ -74,8 +74,8 @@ local function answer(s: any, effects: { any }, env: any, bodies: { [string]: an
 end
 
 local GRAFANA = {
-	am = ok("grafana/12.4.12/alerting_am_alerts_silenced.json"),
-	rules = ok("grafana/12.4.12/alerting_prom_alerts.json"),
+	am = ok("grafana/12.4.16/alerting_am_alerts_silenced.json"),
+	rules = ok("grafana/12.4.16/alerting_prom_alerts.json"),
 }
 
 local function names(s: any): { string }

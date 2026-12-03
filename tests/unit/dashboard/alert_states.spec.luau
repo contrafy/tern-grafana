@@ -81,7 +81,7 @@ describe("annotation layers", function()
 	-- seeded deploy annotation, both on tern-panels panel 2.
 	it("colors alert state changes by their new state, other annotations by iconColor", function()
 		local events =
-			assert(Annotations.parse(builtIn(), S.response(S.grafana("13.3.1", "annotations_dashboard.json")), env))
+			assert(Annotations.parse(builtIn(), S.response(S.grafana("13.3.2", "annotations_dashboard.json")), env))
 		local colors: { [string]: boolean } = {}
 		for _, e in events do
 			colors[e.color] = true

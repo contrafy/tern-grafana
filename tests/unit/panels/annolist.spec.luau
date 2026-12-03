@@ -40,12 +40,12 @@ end
 
 local CTX = { time = { from_ms = 1791840751000, to_ms = 1791844351000 }, dashboard_uid = "tern-all-panels" }
 
--- The seeded annotations: Grafana 13's fresh stack gave them other ids and
--- times, and was seeded with two more (on tern-alert-states).
+-- The seeded annotations: each stack gave them its own ids and times. Grafana
+-- 11's was seeded before the two on tern-alert-states existed.
 local SEEDED = {
 	["11.6.16"] = { count = 3, org = 3, deploy = 2, org_range = "2026-10-12 21:28:34  -  2026-10-12 21:33:34" },
-	["12.4.12"] = { count = 3, org = 3, deploy = 2, org_range = "2026-10-12 21:28:34  -  2026-10-12 21:33:34" },
-	["13.3.1"] = { count = 5, org = 5, deploy = 4, org_range = "2026-11-11 15:36:29  -  2026-11-11 15:41:29" },
+	["12.4.16"] = { count = 5, org = 4, deploy = 3, org_range = "2026-12-03 20:34:26  -  2026-12-03 20:39:26" },
+	["13.3.2"] = { count = 5, org = 2, deploy = 1, org_range = "2026-12-03 20:34:27  -  2026-12-03 20:39:27" },
 }
 
 for _, version in S.VERSIONS do

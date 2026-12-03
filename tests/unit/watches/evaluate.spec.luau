@@ -72,7 +72,7 @@ describe("observe", function()
 	it("reads Grafana /api/ds/query frames the same way", function()
 		local obs = Evaluate.observe(
 			watch('"name": "d", "expr": "up", "op": "<", "threshold": 1'),
-			result("grafana/12.4.12/ds_query_prom_instant.json", "graf")
+			result("grafana/12.4.16/ds_query_prom_instant.json", "graf")
 		)
 		expect(obs).toEqual({ series = 6, matching = 1, nan = 0, value = 0 })
 	end)

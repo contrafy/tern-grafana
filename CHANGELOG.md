@@ -9,6 +9,10 @@ versions may break).
 
 ### Changed
 
+- Dev stack: Grafana 12 runs 12.4.16 and Grafana 13 runs 13.3.2 (both re-recorded), Alertmanager runs 0.35.1
+  (its answers match the 0.34.1 fixtures). Each Grafana's image is pinned in its own `dev/versions/` file so
+  dependabot offers it only patches of its own line (11.6.x, 12.4.x, 13.3.x) instead of moving the 11 target
+  to 13.
 - Dev stack: Loki and logcli run 3.7.11 (the e2e wrappers too); their answers match the 3.7.8 fixtures.
   PostgreSQL stays on 18: Zabbix 8.0 supports PostgreSQL 15 to 18 and its server does not start on 19, so
   dependabot only offers postgres 18.x updates.

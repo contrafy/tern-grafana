@@ -18,8 +18,8 @@ local OPTS = { key = "t" }
 
 -- Row order follows the series order of each prom_table capture: the `down`
 -- target's row and a row of an up target.
-local DOWN_ROW = { ["11.6.16"] = 3, ["12.4.12"] = 3, ["13.3.1"] = 1 }
-local UP_ROW = { ["11.6.16"] = 1, ["12.4.12"] = 1, ["13.3.1"] = 2 }
+local DOWN_ROW = { ["11.6.16"] = 3, ["12.4.16"] = 5, ["13.3.2"] = 5 }
+local UP_ROW = { ["11.6.16"] = 1, ["12.4.16"] = 1, ["13.3.2"] = 1 }
 
 local function build(panel: any, version: string): Table.Table
 	return Table.build(panel, Transform.prepare(panel, S.frames(version, "prom_table"), env), env, OPTS)
@@ -474,11 +474,11 @@ describe("table cell options", function()
 	-- custom.minWidth each (tgp-even).
 	describe("column widths", function()
 		local panels: { [number]: any } = {}
-		for _, p in S.decode("grafana/13.3.1/dashboard_tern_v08_pietable.json").dashboard.panels do
+		for _, p in S.decode("grafana/13.3.2/dashboard_tern_v08_pietable.json").dashboard.panels do
 			panels[p.id] = p
 		end
 		local function view(id: number, aware: boolean): any
-			local frames = Transform.prepare(panels[id], S.frames("13.3.1", "v08_pietable_" .. id), env)
+			local frames = Transform.prepare(panels[id], S.frames("13.3.2", "v08_pietable_" .. id), env)
 			local opts = table.clone(OPTS)
 			opts.features = { ["table.autoColumnWidths"] = aware }
 			return Table.view(panels[id], frames, env, opts)
@@ -513,7 +513,7 @@ describe("table cell options", function()
 		-- leftover x grow / total grows, which from these classes lands
 		-- within 3px of Grafana's.
 		it("shares the leftover width as Grafana does", function()
-			local panel, frames = cells("13.3.1", 1)
+			local panel, frames = cells("13.3.2", 1)
 			local opts = table.clone(OPTS)
 			opts.features = { ["table.autoColumnWidths"] = true }
 			local node = Table.view(panel, frames, env, opts)

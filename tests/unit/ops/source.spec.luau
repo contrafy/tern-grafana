@@ -13,7 +13,7 @@ local t = require("../../lib/test")
 local describe, it, expect = t.describe, t.it, t.expect
 
 local PROM = { "2.53.5", "3.15.0" }
-local GRAFANA = { "11.6.16", "12.4.12", "13.3.1" }
+local GRAFANA = { "11.6.16", "12.4.16", "13.3.2" }
 
 local STATUS = { "buildinfo", "flags", "runtimeinfo", "config", "tsdb" }
 
@@ -106,7 +106,7 @@ describe("ops parse", function()
 	end)
 
 	it("keeps a JSON 404 (Grafana explaining what is missing) as an HTTP error", function()
-		local r: any = Ops.parse(S.response("grafana/12.4.12/dashboard_missing.json"), S.env, "/api/v1/targets")
+		local r: any = Ops.parse(S.response("grafana/12.4.16/dashboard_missing.json"), S.env, "/api/v1/targets")
 		expect(r.ok).toBe(false)
 		expect(r.error.kind).toBe("http")
 		expect(r.error.status).toBe(404)

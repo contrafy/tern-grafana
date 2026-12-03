@@ -155,7 +155,7 @@ describe("loading tabs", function()
 
 	it("shows targets of both Prometheus versions and through Grafana's proxy", function()
 		for _, dir in
-			{ "prometheus/2.53.5", "prometheus/3.15.0", "grafana/11.6.16", "grafana/12.4.12", "grafana/13.3.1" }
+			{ "prometheus/2.53.5", "prometheus/3.15.0", "grafana/11.6.16", "grafana/12.4.16", "grafana/13.3.2" }
 		do
 			local ctx = if string.find(dir, "^grafana") then "g11" else "lab"
 			local s, effects = State.init({ link({ context = ctx }) }, nil, ENV)
@@ -352,7 +352,7 @@ end)
 describe("save", function()
 	it("keeps what to reopen with and no server data", function()
 		local s, effects = State.init({ link({ view = "cardinality", context = "g11" }) }, nil, ENV)
-		s = answer(s, effects, from("grafana/12.4.12"))
+		s = answer(s, effects, from("grafana/12.4.16"))
 		local saved = State.save(s)
 		expect(saved).toEqual({
 			context = "g11",

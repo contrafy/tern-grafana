@@ -149,11 +149,12 @@ end)
 
 describe("Grafana Trace frame", function()
 	-- Each Grafana proxied the Tempo of its capture run, so it answers that run's trace:
-	-- Tempo's own answer, recorded directly or (13.3.1's run) through the datasource proxy.
+	-- Tempo's own answer, recorded directly or (the 12.4.16 and 13.3.2 run) through the
+	-- datasource proxy.
 	local PAIRS = {
 		{ "11.6.16", "tempo/2.10.8/trace.json" },
-		{ "12.4.12", "tempo/2.10.8/trace.json" },
-		{ "13.3.1", "grafana/13.3.1/ds_proxy_tempo_trace.json" },
+		{ "12.4.16", "grafana/12.4.16/ds_proxy_tempo_trace.json" },
+		{ "13.3.2", "grafana/13.3.2/ds_proxy_tempo_trace.json" },
 	}
 	for _, pair in PAIRS do
 		it("reads the same spans as Tempo's own answer on Grafana " .. pair[1], function()

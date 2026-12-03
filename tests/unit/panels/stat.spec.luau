@@ -14,7 +14,7 @@ local OPTS = { key = "s" }
 local JOBS = { "alertmanager", "down", "loki", "node", "prometheus", "tempo" }
 
 -- Samples of prom_range refId B (sum(up) over 15m at 15 s).
-local B_SAMPLES = { ["11.6.16"] = 61, ["12.4.12"] = 61, ["13.3.1"] = 61 }
+local B_SAMPLES = { ["11.6.16"] = 61, ["12.4.16"] = 61, ["13.3.2"] = 61 }
 
 for _, version in S.VERSIONS do
 	describe("stat on tern-panels, Grafana " .. version, function()
@@ -150,10 +150,10 @@ describe("stat edge cases", function()
 
 	-- percentChange: diffperc, up is good unless inverted.
 	it("adds the percent change colored by direction", function()
-		local panel = S.clone(S.panel("12.4.12", 2))
+		local panel = S.clone(S.panel("12.4.16", 2))
 		panel.type = "stat"
 		panel.options = { showPercentChange = true, graphMode = "none", reduceOptions = { calcs = { "lastNotNull" } } }
-		local tiles = Stat.tiles(panel, S.refFrames("12.4.12", "prom_range", "A"), env, OPTS)
+		local tiles = Stat.tiles(panel, S.refFrames("12.4.16", "prom_range", "A"), env, OPTS)
 		local user: any = nil
 		for _, tile in tiles do
 			if tile.title == "user" then
@@ -161,11 +161,11 @@ describe("stat edge cases", function()
 			end
 		end
 		assert(user, "user tile")
-		-- 0.10024 -> 0.2668: +166.16%.
-		expect(user.change).toBe("+166.16%")
+		-- 0.30039 -> 0.33719: +12.25%.
+		expect(user.change).toBe("+12.25%")
 		expect(user.change_tone).toBe("success")
 		panel.options.percentChangeColorMode = "inverted"
-		for _, tile in Stat.tiles(panel, S.refFrames("12.4.12", "prom_range", "A"), env, OPTS) do
+		for _, tile in Stat.tiles(panel, S.refFrames("12.4.16", "prom_range", "A"), env, OPTS) do
 			if tile.title == "user" then
 				expect(tile.change_tone).toBe("error")
 			end
@@ -341,8 +341,8 @@ describe("stat sizing (BigValueLayout.tsx, VizRepeater.tsx)", function()
 	local G12 = { newPanelPadding = true, newGauge = true }
 	it("grows a lone value to the box height and centers it", function()
 		local node, assets = Stat.view(
-			S.panel("12.4.12", 17),
-			S.refFrames("12.4.12", "prom_range", "B"),
+			S.panel("12.4.16", 17),
+			S.refFrames("12.4.16", "prom_range", "B"),
 			env,
 			{ key = "s", size = { w = 1000, h = 500 }, features = G12 }
 		)
@@ -350,8 +350,8 @@ describe("stat sizing (BigValueLayout.tsx, VizRepeater.tsx)", function()
 		expect(has(classOf(node, "l"), "tgp-stat-center")).toBe(true)
 		expect(has(classOf(node, "s1"), "tgp-stat-fit")).toBe(true)
 		node, assets = Stat.view(
-			S.panel("12.4.12", 17),
-			S.refFrames("12.4.12", "prom_range", "B"),
+			S.panel("12.4.16", 17),
+			S.refFrames("12.4.16", "prom_range", "B"),
 			env,
 			{ key = "s", size = { w = 1000, h = 500 } }
 		)
@@ -363,8 +363,8 @@ describe("stat sizing (BigValueLayout.tsx, VizRepeater.tsx)", function()
 	-- title takes 15% of the box height and the value the rest.
 	it("lays many values in VizRepeater's grid and sizes them alike", function()
 		local node, assets = Stat.view(
-			S.panel("12.4.12", 6),
-			S.frames("12.4.12", "prom2_range"),
+			S.panel("12.4.16", 6),
+			S.frames("12.4.16", "prom2_range"),
 			env,
 			{ key = "s", size = { w = 267, h = 144 }, features = G12 }
 		)
@@ -386,8 +386,8 @@ describe("stat sizing (BigValueLayout.tsx, VizRepeater.tsx)", function()
 	-- (WideWithChartLayout).
 	it("uses the wide layout for wide panels", function()
 		local node, assets = Stat.view(
-			S.panel("12.4.12", 5),
-			S.refFrames("12.4.12", "prom_range", "B"),
+			S.panel("12.4.16", 5),
+			S.refFrames("12.4.16", "prom_range", "B"),
 			env,
 			{ key = "s", size = { w = 267, h = 144 }, features = G12 }
 		)
@@ -413,10 +413,10 @@ describe("stat sizing (BigValueLayout.tsx, VizRepeater.tsx)", function()
 	end)
 
 	it("honors text.valueSize and text.titleSize", function()
-		local panel = S.clone(S.panel("12.4.12", 6))
+		local panel = S.clone(S.panel("12.4.16", 6))
 		panel.options.text = { valueSize = 40, titleSize = 12 }
 		local node, assets =
-			Stat.view(panel, S.frames("12.4.12", "prom2_range"), env, { key = "s", size = { w = 267, h = 144 } })
+			Stat.view(panel, S.frames("12.4.16", "prom2_range"), env, { key = "s", size = { w = 267, h = 144 } })
 		expect(valuePx(node, assets)).toBe(40)
 		expect(has(classOf(node, "t"), "tgp-stat-fs12")).toBe(true)
 	end)
@@ -479,7 +479,7 @@ describe("stat sizing (BigValueLayout.tsx, VizRepeater.tsx)", function()
 	end)
 
 	it("keeps the plain tile without a panel size", function()
-		local node = Stat.view(S.panel("12.4.12", 5), S.refFrames("12.4.12", "prom_range", "B"), env, OPTS)
+		local node = Stat.view(S.panel("12.4.16", 5), S.refFrames("12.4.16", "prom_range", "B"), env, OPTS)
 		expect(classOf(node, "s1")).toBe("tgp-stat tgp-stat-grad tg-gc80")
 	end)
 end)

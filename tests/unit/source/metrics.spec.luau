@@ -13,7 +13,7 @@ local t = require("../../lib/test")
 local describe, it, expect = t.describe, t.it, t.expect
 
 local PROM = { "2.53.5", "3.15.0" }
-local GRAFANA = { "11.6.16", "12.4.12", "13.3.1" }
+local GRAFANA = { "11.6.16", "12.4.16", "13.3.2" }
 
 local START_MS, END_MS = S.START * 1000, S.END * 1000
 
@@ -168,7 +168,7 @@ describe("through a Grafana datasource", function()
 		expect(url(S.datasource, req)).toBe("http://127.0.0.1:3000/api/ds/query")
 		expect(req.method).toBe("POST")
 		local body = json.decode(req.body :: string)
-		local recordedQuery = json.decode(Fixtures.read("grafana/12.4.12/ds_query_prom_range.request.json")).queries[2]
+		local recordedQuery = json.decode(Fixtures.read("grafana/12.4.16/ds_query_prom_range.request.json")).queries[2]
 		-- Every field Grafana's own editor sent, plus the explicit defaults.
 		for k, value in recordedQuery do
 			expect({ [k] = body.queries[1][k] }).toEqual({ [k] = value })
@@ -181,7 +181,7 @@ describe("through a Grafana datasource", function()
 	it("sends an instant query with instant=true and the time as `to`", function()
 		local req = Metrics.instantRequest(S.datasource, { expr = "up", time_ms = END_MS, format = "table" })
 		local body = json.decode(req.body :: string)
-		local recordedQuery = json.decode(Fixtures.read("grafana/12.4.12/ds_query_prom_table.request.json")).queries[1]
+		local recordedQuery = json.decode(Fixtures.read("grafana/12.4.16/ds_query_prom_table.request.json")).queries[1]
 		for k, value in recordedQuery do
 			if k ~= "maxDataPoints" then
 				expect({ [k] = body.queries[1][k] }).toEqual({ [k] = value })
@@ -191,12 +191,20 @@ describe("through a Grafana datasource", function()
 	end)
 
 	it("asks for labels, values and metadata through the datasource proxy", function()
-		local opts = { from_ms = START_MS, to_ms = END_MS }
 		local ds = S.datasource
-		expect(url(ds, Metrics.labelsRequest(ds, opts))).toBe(recorded(ds, "grafana/12.4.12/ds_proxy_prom_labels.json"))
-		expect(url(ds, Metrics.labelValuesRequest(ds, "job", opts))).toBe(
-			recorded(ds, "grafana/12.4.12/ds_proxy_prom_label_values.json")
-		)
+		for _, v in GRAFANA do
+			-- The window each capture asked for, read back from its recorded URL.
+			local labels = "grafana/" .. v .. "/ds_proxy_prom_labels.json"
+			local q = queryString(labels)
+			local opts = {
+				from_ms = (tonumber(string.match(q, "start=(%d+)")) :: number) * 1000,
+				to_ms = (tonumber(string.match(q, "end=(%d+)")) :: number) * 1000,
+			}
+			expect(url(ds, Metrics.labelsRequest(ds, opts))).toBe(recorded(ds, labels))
+			expect(url(ds, Metrics.labelValuesRequest(ds, "job", opts))).toBe(
+				recorded(ds, "grafana/" .. v .. "/ds_proxy_prom_label_values.json")
+			)
+		end
 		expect(url(ds, Metrics.healthRequest(ds))).toBe(
 			"http://127.0.0.1:3000/api/datasources/proxy/uid/prom3/api/v1/status/buildinfo"
 		)

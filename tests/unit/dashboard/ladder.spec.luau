@@ -26,7 +26,7 @@ local function supports(panel: { [string]: any }, _env: any): (boolean, string?)
 	return true, nil
 end
 
-local EXPECTED_RENDERER = { ["11.6.16"] = false, ["12.4.12"] = true, ["13.3.1"] = true }
+local EXPECTED_RENDERER = { ["11.6.16"] = false, ["12.4.16"] = true, ["13.3.2"] = true }
 
 for _, version in S.VERSIONS do
 	local env = S.env()
@@ -122,7 +122,7 @@ describe("render_png solo URLs", function()
 	}
 
 	it("builds the render request Grafana answered with the recorded PNG", function()
-		-- MANIFEST: grafana/12.4.12/render_d_solo.png
+		-- MANIFEST: grafana/12.4.16/render_d_solo.png
 		expect(Http.url(route.endpoint, RenderPng.request(spec))).toBe(
 			"http://localhost:3000/render/d-solo/tern-panels/tern-panels?orgId=1&panelId=2&width=1000&height=500&from=now-1h&to=now&tz=UTC"
 		)
@@ -176,7 +176,7 @@ end)
 -- Grafana's own "Could not find source panel", shown natively.
 describe("ladder for -- Dashboard -- panels", function()
 	local env = S.env()
-	local fs = S.response(S.grafana("12.4.12", "frontend_settings.json"))
+	local fs = S.response(S.grafana("12.4.16", "frontend_settings.json"))
 	local function panel(id: number, json: { [string]: any }): Model.Panel
 		json.id = id
 		json.type = json.type or "table"

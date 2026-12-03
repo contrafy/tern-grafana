@@ -153,12 +153,12 @@ describe("piechart", function()
 	-- with a purple rim.
 	it("draws a fixed color's slice in Grafana's gradient of that exact color per theme", function()
 		local panel
-		for _, p in S.decode("grafana/13.3.1/dashboard_tern_v08_pietable.json").dashboard.panels do
+		for _, p in S.decode("grafana/13.3.2/dashboard_tern_v08_pietable.json").dashboard.panels do
 			if p.id == 1 then
 				panel = p
 			end
 		end
-		local zabbix = S.frames("13.3.1", "v08_pietable_1")
+		local zabbix = S.frames("13.3.2", "v08_pietable_1")
 		local node, assets = Piechart.view(panel, zabbix, env, { key = "p", size = { w = 480, h = 300 } })
 		local svg = (assets :: any).p.bytes
 		-- Innermost and outermost bands: from (192,203,209) to (172,188,194)

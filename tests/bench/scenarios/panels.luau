@@ -26,7 +26,7 @@ local Registry = require("../../../plugin/lib/panels/registry")
 local S = require("../../unit/dashboard/support")
 local json = require("../../lib/json")
 
-local VERSION = "12.4.12"
+local VERSION = "12.4.16"
 local HOUR = 3600000
 local NOW = S.NOW_MS
 

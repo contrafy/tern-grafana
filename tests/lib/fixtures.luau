@@ -3,7 +3,7 @@
 -- (responses captured from the dev stack by scripts/fixtures/capture.sh, plus MANIFEST.tsv) is
 -- embedded into tests/fixtures/generated.luau by scripts/fixtures/embed.sh (`make fixtures`).
 -- Paths are relative to tests/fixtures, e.g. "prometheus/3.15.0/query_vector.json" or
--- "grafana/12.4.12/render_d_solo.png". Reads are byte-exact: binary captures are embedded as
+-- "grafana/12.4.16/render_d_solo.png". Reads are byte-exact: binary captures are embedded as
 -- base64 and decoded here.
 
 local generated: { files: { [string]: string }, base64: { [string]: string } } = require("../fixtures/generated")

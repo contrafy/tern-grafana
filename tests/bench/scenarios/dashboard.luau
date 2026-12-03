@@ -27,7 +27,7 @@ local Synth = require("../lib/synth")
 local View = require("../../../plugin/lib/dashboard/view")
 local json = require("../../lib/json")
 
-local VERSION = "12.4.12"
+local VERSION = "12.4.16"
 
 type Answer = (e: any, variant: number) -> string?
 

@@ -12,7 +12,7 @@ local json = require("../../lib/json")
 local t = require("../../lib/test")
 local describe, it, expect = t.describe, t.it, t.expect
 
-local VERSIONS = { "11.6.16", "12.4.12", "13.3.1" }
+local VERSIONS = { "11.6.16", "12.4.16", "13.3.2" }
 
 local function url(request: any): string
 	return Http.url(S.grafana.endpoint, request)
@@ -21,12 +21,12 @@ end
 describe("requests", function()
 	it("targets the recorded endpoints", function()
 		local base = S.grafana.endpoint.url
-		expect(url(Grafana.healthRequest(S.grafana))).toBe(base .. S.row("grafana/12.4.12/health.json").url)
-		expect(url(Grafana.userRequest(S.grafana))).toBe(base .. S.row("grafana/12.4.12/user.json").url)
+		expect(url(Grafana.healthRequest(S.grafana))).toBe(base .. S.row("grafana/12.4.16/health.json").url)
+		expect(url(Grafana.userRequest(S.grafana))).toBe(base .. S.row("grafana/12.4.16/user.json").url)
 		expect(url(Grafana.frontendSettingsRequest(S.grafana))).toBe(
-			base .. S.row("grafana/12.4.12/frontend_settings.json").url
+			base .. S.row("grafana/12.4.16/frontend_settings.json").url
 		)
-		expect(url(Grafana.datasourcesRequest(S.grafana))).toBe(base .. S.row("grafana/12.4.12/datasources.json").url)
+		expect(url(Grafana.datasourcesRequest(S.grafana))).toBe(base .. S.row("grafana/12.4.16/datasources.json").url)
 	end)
 
 	it("encodes Prometheus targets as the recorded /api/ds/query body", function()
@@ -43,7 +43,7 @@ describe("requests", function()
 			{ ref_id = "B", uid = "prom3", expr = "sum(up)", instant = false, interval_ms = 15000, max_points = 200 },
 		}, 1000, 2000)
 		local body = json.decode(req.body :: string)
-		local recorded = json.decode(Fixtures.read("grafana/12.4.12/ds_query_prom_range.request.json"))
+		local recorded = json.decode(Fixtures.read("grafana/12.4.16/ds_query_prom_range.request.json"))
 		for i, q in recorded.queries do
 			for k, value in q do
 				expect({ [k] = body.queries[i][k] }).toEqual({ [k] = value })
@@ -60,7 +60,7 @@ describe("requests", function()
 	end)
 
 	it("sends caller-built queries of any datasource through the host codec", function()
-		local loki = json.decode(Fixtures.read("grafana/12.4.12/ds_query_loki_metric.request.json")).queries
+		local loki = json.decode(Fixtures.read("grafana/12.4.16/ds_query_loki_metric.request.json")).queries
 		local req = Grafana.dsQueryRequest(S.grafana, loki, { from_ms = 1000, to_ms = 2000 }, S.env)
 		local body = json.decode(req.body :: string)
 		expect(body.queries).toEqual(loki)
@@ -95,9 +95,9 @@ for _, v in VERSIONS do
 					default = ds
 				end
 			end
-			-- PostgreSQL, TestData, the JSON APIs and Zabbix joined the stack after the 11 and 12
-			-- captures; Grafana sorts them by name.
-			expect(uids).toEqual(if v == "13.3.1"
+			-- PostgreSQL, TestData, the JSON APIs and Zabbix joined the stack after the 11
+			-- capture; Grafana sorts them by name.
+			expect(uids).toEqual(if v ~= "11.6.16"
 				then {
 					"alertmanager",
 					"loki",
@@ -126,7 +126,7 @@ end
 describe("frontend settings", function()
 	-- The dev stack runs the image renderer next to Grafana 12 and 13 only.
 	it("knows when the image renderer is available", function()
-		for _, v in { "12.4.12", "13.3.1" } do
+		for _, v in { "12.4.16", "13.3.2" } do
 			local g: any = Grafana.parseFrontendSettings(
 				S.grafana,
 				S.response("grafana/" .. v .. "/frontend_settings.json"),
@@ -142,7 +142,7 @@ end)
 
 describe("parseDsQuery", function()
 	it("keeps per-ref results apart", function()
-		local r: any = Grafana.parseDsQuery(S.response("grafana/12.4.12/ds_query_prom_range.json"), S.env)
+		local r: any = Grafana.parseDsQuery(S.response("grafana/12.4.16/ds_query_prom_range.json"), S.env)
 		expect(r.ok).toBe(true)
 		expect(#r.results.A.frames).toBe(8)
 		expect(#r.results.B.frames).toBe(1)

@@ -14,7 +14,7 @@ local json = require("../../lib/json")
 local t = require("../../lib/test")
 local describe, it, expect = t.describe, t.it, t.expect
 
-local VERSIONS = { "11.6.16", "12.4.12", "13.3.1" }
+local VERSIONS = { "11.6.16", "12.4.16", "13.3.2" }
 local FROM_MS = S.START * 1000
 local TO_MS = S.END * 1000
 
@@ -112,7 +112,7 @@ describe("requests through Grafana", function()
 			legend = "{{level}}",
 		}, S.env)
 		local q = json.decode(req.body :: string).queries[1]
-		local want = json.decode(Fixtures.read("grafana/12.4.12/ds_query_loki_metric.request.json")).queries[1]
+		local want = json.decode(Fixtures.read("grafana/12.4.16/ds_query_loki_metric.request.json")).queries[1]
 		for k, value in want do
 			expect({ [k] = q[k] }).toEqual({ [k] = value })
 		end
@@ -302,7 +302,7 @@ describe("line ids", function()
 	it("hash the stream labels and the text as one string", function()
 		local files: { { any } } = {
 			{ direct, "loki/3.7.8/query_range_streams.json" },
-			{ viaGrafana, "grafana/12.4.12/ds_query_loki_logs.json" },
+			{ viaGrafana, "grafana/12.4.16/ds_query_loki_logs.json" },
 		}
 		for _, f in files do
 			local r: any = Loki.parse(f[1], S.response(f[2]), S.env)

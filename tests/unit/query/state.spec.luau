@@ -120,7 +120,7 @@ end)
 describe("Query block save", function()
 	it("round-trips the link, mode and cursor, never results", function()
 		local s, _, env = open({ context = "graf", expr = 'up{job="node"}', ds = "prom3", from = "now-3h", to = "now" })
-		done(s, env, "q:1", "grafana/12.4.12/ds_query_prom_range.json")
+		done(s, env, "q:1", "grafana/11.6.16/ds_query_prom_range.json")
 		press(s, env, "left")
 		local saved = State.save(s)
 		expect(saved.mode).toBe("graph")
@@ -530,7 +530,7 @@ describe("Query block suggestions", function()
 			end
 		end
 		expect(match).toBe("up")
-		done(s, env, http.tag, "grafana/12.4.12/ds_proxy_prom_label_values.json")
+		done(s, env, http.tag, "grafana/12.4.16/ds_proxy_prom_label_values.json")
 		expect(#s.suggest.items).toBe(6)
 	end)
 
@@ -625,9 +625,10 @@ describe("Query block exemplars", function()
 	for _, version in S.GRAFANA do
 		it("asks Grafana " .. version .. " for exemplars in the same query and splits them from the series", function()
 			local env = S.env(CFG)
-			-- The 13.3.1 fixtures were recorded a month after the others (2026-11-11T16:22:40Z).
-			if version == "13.3.1" then
-				env.now_ms = 1794414160000
+			-- Each capture's time: 11.6.16 at the suite's now, 12.4.16 and 13.3.2 on 2026-12-03.
+			local at = ({ ["12.4.16"] = 1796332877000, ["13.3.2"] = 1796332905000 } :: { [string]: number })[version]
+			if at then
+				env.now_ms = at
 			end
 			local s, effects = open({ context = "graf", expr = "histogram_quantile(0.95, x)", from = S.WINDOW }, env)
 			local reqs = S.all(effects, "http")

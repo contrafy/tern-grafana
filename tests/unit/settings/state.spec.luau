@@ -311,7 +311,7 @@ describe("connection test", function()
 		end)
 	end
 
-	for _, version in { "11.6.16", "12.4.12", "13.3.1" } do
+	for _, version in { "11.6.16", "12.4.16", "13.3.2" } do
 		it("checks Grafana " .. version .. " health, the token and the configured datasource uids", function()
 			local s = run(loaded(FILE), "lab/grafana", function(path: string)
 				local name = ({
@@ -351,7 +351,7 @@ describe("connection test", function()
 		local text = string.gsub(FILE, '"loki": "loki"', '"loki": "no-such-uid"', 1)
 		local s = run(loaded(text), "lab/grafana", function(path: string)
 			local name = ({ ["/api/health"] = "health", ["/api/user"] = "user", ["/api/datasources"] = "datasources" })[path]
-			return ok("grafana/12.4.12/" .. name .. ".json")
+			return ok("grafana/12.4.16/" .. name .. ".json")
 		end)
 		local r = results(s, "lab", "grafana")[3]
 		expect(r.ok).toBe(false)
@@ -363,11 +363,11 @@ describe("connection test", function()
 		local text = string.gsub(FILE, '"auth": {"type": "bearer", "token_env": "GRAFANA_TOKEN"}, ', "", 1)
 		local s = run(loaded(text), "lab/grafana", function(path: string)
 			if path == "/api/user" then
-				local r = ok("grafana/12.4.12/user_unauthorized.json")
+				local r = ok("grafana/12.4.16/user_unauthorized.json")
 				r.status = 401
 				return r
 			end
-			return ok("grafana/12.4.12/" .. (if path == "/api/health" then "health" else "datasources") .. ".json")
+			return ok("grafana/12.4.16/" .. (if path == "/api/health" then "health" else "datasources") .. ".json")
 		end)
 		expect(results(s, "lab", "grafana")[2].hint).toContain("set auth")
 	end)

@@ -691,10 +691,10 @@ local function answer(h: Harness, panel: string, path: string)
 end
 
 -- Exemplars each capture returned.
-local EXEMPLARS = { ["11.6.16"] = 120, ["12.4.12"] = 120, ["13.3.1"] = 120 }
+local EXEMPLARS = { ["11.6.16"] = 120, ["12.4.16"] = 120, ["13.3.2"] = 120 }
 -- Exemplars outside the range are not drawn, so the block must look at the
--- hour the capture covered (Grafana 13: 2026-11-11T16:22:40Z).
-local EXEMPLARS_AT = { ["11.6.16"] = S.NOW_MS, ["12.4.12"] = S.NOW_MS, ["13.3.1"] = 1794414167000 }
+-- hour the capture covered (Grafana 12.4.16 and 13.3.2: 2026-12-03 around 21:21Z).
+local EXEMPLARS_AT = { ["11.6.16"] = S.NOW_MS, ["12.4.16"] = 1796332877000, ["13.3.2"] = 1796332905000 }
 
 for _, version in S.VERSIONS do
 	describe("dashboard exemplars on Grafana " .. version, function()
@@ -767,11 +767,11 @@ local function draw(h: Harness, cache: BlobCache.Cache, minted: { n: number })
 	end
 end
 
-local RANGE = S.grafana("12.4.12", "ds_query_prom_range.json")
+local RANGE = S.grafana("12.4.16", "ds_query_prom_range.json")
 
 describe("dashboard refreshes and blobs", function()
 	it("mints no blob while a refresh runs, none for the same answer and one for a new one", function()
-		local h = start("12.4.12", PANELS)
+		local h = start("12.4.16", PANELS)
 		answer(h, "p2", RANGE)
 		local cache, minted = BlobCache.new(), { n = 0 }
 		draw(h, cache, minted)
@@ -796,13 +796,13 @@ describe("dashboard refreshes and blobs", function()
 		press(h, char("r"))
 		draw(h, cache, minted)
 		expect(minted.n).toBe(shown)
-		answer(h, "p2", S.grafana("12.4.12", "ds_query_prom2_range.json"))
+		answer(h, "p2", S.grafana("12.4.16", "ds_query_prom2_range.json"))
 		draw(h, cache, minted)
 		expect(minted.n).toBe(shown + 1)
 	end)
 
 	it("pauses auto-refresh in a background tab and refreshes once the tab is shown", function()
-		local h = start("12.4.12", PANELS)
+		local h = start("12.4.16", PANELS)
 		local shown = false
 		h.env.pane = 7
 		h.env.kv_get = function(k: string): any
@@ -827,7 +827,7 @@ describe("dashboard refreshes and blobs", function()
 
 	-- The runner skips render and save on `changed == false` (lib/effect.luau).
 	it("reports no change for dropped answers and ticks that change nothing", function()
-		local h = start("12.4.12", PANELS)
+		local h = start("12.4.16", PANELS)
 		local hidden = true
 		h.env.pane = 7
 		h.env.kv_get = function(k: string): any
@@ -845,7 +845,7 @@ describe("dashboard refreshes and blobs", function()
 	end)
 
 	it("refreshes only the expanded panel, and the others once they are shown again", function()
-		local h = start("12.4.12", PANELS)
+		local h = start("12.4.16", PANELS)
 		press(h, key("enter"))
 		expect(h.s.expanded).toBe(true)
 		h.pending = {}
@@ -859,8 +859,8 @@ end)
 -- Time sync is in time/sync_blocks.spec with the other synced blocks.
 describe("dashboard logs jump", function()
 	it("L on a panel opens logs for the labels its series share", function()
-		local h = start("12.4.12", PANELS)
-		answer(h, "p2", S.grafana("12.4.12", "ds_query_prom_range.json"))
+		local h = start("12.4.16", PANELS)
+		answer(h, "p2", S.grafana("12.4.16", "ds_query_prom_range.json"))
 		local _, effects = press(h, char("L"))
 		-- CPU by mode: the series share no correlating label.
 		expect(#h.opened).toBe(0)
@@ -890,7 +890,7 @@ describe("dashboard block search and errors", function()
 		State.update(s, {
 			kind = "http_done",
 			tag = (effects[1] :: any).tag,
-			response = S.response(S.grafana("12.4.12", "search.json")),
+			response = S.response(S.grafana("12.4.16", "search.json")),
 		}, env)
 		local titles = {}
 		for _, item in State.pickerItems(s) do
@@ -908,7 +908,7 @@ describe("dashboard block search and errors", function()
 		State.update(s, {
 			kind = "http_done",
 			tag = (effects[1] :: any).tag,
-			response = S.response(S.grafana("12.4.12", "dashboard_missing.json"), 404),
+			response = S.response(S.grafana("12.4.16", "dashboard_missing.json"), 404),
 		}, env)
 		expect(s.phase).toBe("error")
 		expect(s.error).toBe("dashboard not found")

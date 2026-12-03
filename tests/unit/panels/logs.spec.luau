@@ -15,8 +15,8 @@ local env = S.env
 -- detected_level counts per capture (Loki labels; `warn` is LogLevel.warning).
 local LEVELS = {
 	["11.6.16"] = { info = 26, debug = 11, warning = 11, error = 2 },
-	["12.4.12"] = { info = 27, debug = 10, warning = 10, error = 3 },
-	["13.3.1"] = { info = 26, debug = 11, warning = 11, error = 2 },
+	["12.4.16"] = { info = 27, debug = 10, warning = 10, error = 3 },
+	["13.3.2"] = { info = 26, debug = 11, warning = 11, error = 2 },
 }
 
 -- The same rows read from the lines alone: the access-log lines
@@ -24,8 +24,8 @@ local LEVELS = {
 -- unknown, which is why labels are consulted first.
 local FROM_LINES = {
 	["11.6.16"] = { info = 13, unknown = 13, debug = 11, warning = 11, error = 2 },
-	["12.4.12"] = { info = 13, unknown = 14, debug = 10, warning = 10, error = 3 },
-	["13.3.1"] = { info = 13, unknown = 13, debug = 11, warning = 11, error = 2 },
+	["12.4.16"] = { info = 13, unknown = 14, debug = 10, warning = 10, error = 3 },
+	["13.3.2"] = { info = 13, unknown = 13, debug = 11, warning = 11, error = 2 },
 }
 
 local function tally(rows: { Logs.Row }): { [string]: number }

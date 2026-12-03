@@ -1243,7 +1243,7 @@ describe("svg_timeseries.render per-series look (UPlotSeriesBuilder.ts)", functi
 		expect(tag(r2.svg, "tg-line")).toContain('stroke-width="3"')
 	end)
 end)
--- Recorded on dashboard tern-v08-tsbar (Grafana 13.3.1): SQL rows long
+-- Recorded on dashboard tern-v08-tsbar (Grafana 13.3.2): SQL rows long
 -- before the range and a monthly series whose first month precedes it.
 describe("svg_timeseries.render samples beyond the range", function()
 	local Fixtures = require("../../lib/fixtures")
@@ -1252,7 +1252,7 @@ describe("svg_timeseries.render samples beyond the range", function()
 	local json = require("../../lib/json")
 
 	local function load(n: number): ({ Frame.Frame }, number, number)
-		local base = "grafana/13.3.1/ds_query_v08_tsbar_" .. n
+		local base = "grafana/13.3.2/ds_query_v08_tsbar_" .. n
 		local env = Support.env()
 		local req = json.decode(Fixtures.read(base .. ".request.json"))
 		local out: { Frame.Frame } = {}

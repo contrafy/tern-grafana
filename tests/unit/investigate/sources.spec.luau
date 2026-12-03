@@ -140,7 +140,7 @@ end)
 describe("dashboard panel", function()
 	it("I hands over the focused panel's interpolated queries and values", function()
 		local env = DS.env()
-		local version = "12.4.12"
+		local version = "12.4.16"
 		local s, effects = DashState.init({ "tern-grafana://dashboard?context=lab&uid=tern-panels" }, nil, env)
 		local pending: { [string]: any } = {}
 		local function apply(list: { any })

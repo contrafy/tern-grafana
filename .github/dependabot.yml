@@ -24,3 +24,16 @@ updates:
       # 18 and its server does not start on 19: 18.x updates only (docs/dev-stack.md).
       - dependency-name: postgres
         update-types: ["version-update:semver-major"]
+  # One Grafana service per directory (dev/compose.yml extends them): dependabot keys a docker-compose update
+  # on the image name without its registry, so three grafana/grafana lines in one file are one dependency
+  # and it moved the 11.6 target to 13.x. Apart, each gets its own line's patch releases only.
+  - package-ecosystem: docker-compose
+    directories: ["/dev/versions/grafana11", "/dev/versions/grafana12", "/dev/versions/grafana13"]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      - dependency-name: grafana/grafana
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
