@@ -4,8 +4,12 @@
 -- lib/carly/context. Exports run on the window's UI thread under a 50 ms
 -- budget, so they only validate, start the fetches and return
 -- `call:wait`; the answer is built in the fetch callbacks. The query stack
--- loads on the first call and the context stack on the first request, not
--- with the window entry (50 ms load budget).
+-- loads on the first call, not with the window entry (50 ms load budget).
+-- The context provider has a 4 ms budget (its wall-time cap counts native
+-- calls and waits for the CPU): lib/carly/context loads in a timer right
+-- after the window entry, and the provider reads the alerts summary
+-- alerts_window's status cycle last read, so it neither requires a module
+-- nor calls into Tern.
 --
 -- Requests go through transport_host in this VM, so credentials resolve
 -- exactly as in the host half (keychain item, token_env with the login-shell
@@ -14,6 +18,7 @@
 -- links only. A credential failure reaches Carly as the same one-line
 -- message plus fix a block shows; raised errors lose their traceback.
 
+local AlertsWindow = require("./alerts_window")
 local Specs = require("./lib/carly/specs")
 
 local M = {}
@@ -94,14 +99,22 @@ function M.register(t: any)
 	t.carly.export("logs", Specs.SPECS.logs, function(expr: any, range: any, context: any, _cx: any, call: any)
 		return answer("logs", { expr, range, context }, call)
 	end)
+	local CarlyContext: any = nil
+	t.timer(0, function(_cx: any)
+		local ok, mod = pcall(function()
+			return require("./lib/carly/context")
+		end)
+		if ok then
+			CarlyContext = mod
+		else
+			pcall(t.log.warn, "tern-grafana carly context failed to load", tostring(mod))
+		end
+	end)
 	t.carly.context(function(_cx: any): string?
-		local CarlyContext = require("./lib/carly/context")
-		local Summary = require("./lib/alerts/summary")
-		local ok, raw = pcall(t.kv.get, Summary.KEY)
-		if not ok then
+		if CarlyContext == nil then
 			return nil
 		end
-		return CarlyContext.text(raw, os.time() * 1000)
+		return CarlyContext.text(AlertsWindow.alertsSummary(), os.time() * 1000)
 	end)
 end
 

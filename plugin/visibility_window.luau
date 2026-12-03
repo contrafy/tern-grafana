@@ -4,7 +4,10 @@
 -- float changes raise no event), records which panes the active tab shows in
 -- kv, writing only when that changed. Block machines read it to pause
 -- auto-refresh in background tabs. lib/visibility loads on the first
--- update, not with the window entry (50 ms load budget).
+-- update, not with the window entry (50 ms load budget). The kv write runs
+-- in a tick of its own, so no call makes more than the four session reads
+-- (each native call can stall on a busy machine, against the call's
+-- wall-time cap).
 
 local M = {}
 
@@ -15,6 +18,22 @@ local EVENTS = { "focus", "pane_created", "pane_closed", "tab_created", "tab_clo
 
 function M.register(t: any)
 	local written: string? = nil
+	-- The record waiting for the write tick, with its signature.
+	local pending: { record: any, sig: string }? = nil
+
+	local function flush(_cx: any)
+		local p = pending
+		pending = nil
+		if p == nil then
+			return
+		end
+		local ok, err = pcall(t.kv.set, require("./lib/visibility").KEY, p.record)
+		if ok then
+			written = p.sig
+		else
+			pcall(t.log.warn, "tern-grafana visibility update failed", tostring(err))
+		end
+	end
 
 	local function update(cx: any)
 		if cx == nil then
@@ -32,9 +51,13 @@ function M.register(t: any)
 			end
 			local record = Visibility.record(known, Visibility.visible(layout, focused))
 			local sig = Visibility.signature(record)
-			if sig ~= written then
-				t.kv.set(Visibility.KEY, record)
-				written = sig
+			if sig == written then
+				pending = nil
+			elseif pending == nil then
+				pending = { record = record, sig = sig }
+				t.timer(0, flush)
+			else
+				pending = { record = record, sig = sig }
 			end
 		end)
 		if not ok then
