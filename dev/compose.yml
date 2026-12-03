@@ -255,7 +255,7 @@ services:
 
   # CLI-only image for fixture capture (`docker compose run --rm logcli ...`); never started by `up`.
   logcli:
-    image: grafana/logcli:3.7.9
+    image: grafana/logcli:3.7.11
     profiles: [tools]
     environment:
       LOKI_ADDR: http://loki:3100
