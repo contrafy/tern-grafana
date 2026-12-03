@@ -77,7 +77,7 @@ services:
     healthcheck: *grafana-health
 
   renderer:
-    image: grafana/grafana-image-renderer:v5.12.7
+    image: grafana/grafana-image-renderer:v5.12.12
     environment:
       GOMEMLIMIT: 1GiB
       # The default token for grafana12, a local-only one for grafana13.
