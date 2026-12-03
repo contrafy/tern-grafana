@@ -130,6 +130,8 @@ services:
   # Grafanas on the stack network only. Its data lives in the image's anonymous volume
   # (/var/lib/postgresql since 18); a major version change makes scripts/stack.sh drop and reseed it.
   postgres:
+    # Stays on 18: Zabbix 8.0 supports PostgreSQL 15 to 18, and its server exits on 19 ("unrecognized
+    # configuration parameter escape_string_warning"); .github/dependabot.yml holds back postgres majors.
     image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     environment:
       POSTGRES_USER: tern
@@ -145,7 +147,7 @@ services:
 
   # Loki and Tempo images ship no shell; scripts/stack.sh probes their /ready endpoints from the host.
   loki:
-    image: grafana/loki:3.7.9
+    image: grafana/loki:3.7.11
     ports: ["127.0.0.1:3100:3100"]
     command: ["-config.file=/etc/loki/loki.yml"]
     volumes:
@@ -255,7 +257,7 @@ services:
 
   # CLI-only image for fixture capture (`docker compose run --rm logcli ...`); never started by `up`.
   logcli:
-    image: grafana/logcli:3.7.9
+    image: grafana/logcli:3.7.11
     profiles: [tools]
     environment:
       LOKI_ADDR: http://loki:3100

@@ -7,6 +7,12 @@ versions may break).
 
 ## [Unreleased]
 
+### Changed
+
+- Dev stack: Loki and logcli run 3.7.11 (the e2e wrappers too); their answers match the 3.7.8 fixtures.
+  PostgreSQL stays on 18: Zabbix 8.0 supports PostgreSQL 15 to 18 and its server does not start on 19, so
+  dependabot only offers postgres 18.x updates.
+
 ## [0.8.0] - 2026-12-03
 
 ### Changed
