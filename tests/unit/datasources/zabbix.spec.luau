@@ -4,8 +4,8 @@
 -- targets go to /api/ds/query and get the plugin's browser post-processing
 -- (Alias functions, Zabbix units, the wide merge); trigger counts and problems
 -- are the browser's Zabbix API chains. Every request is answered from what
--- the dev stack's Grafana 11, 12 and 13 recorded for exactly that request
--- (tests/lib/zabbix.luau).
+-- the dev stack's Grafana 11, 12 and 13 recorded for exactly that request,
+-- against Zabbix 7.0 and 8.0 (tests/lib/zabbix.luau).
 local Fixtures = require("../../lib/fixtures")
 local Support = require("../../lib/support")
 local Zabbix = require("../../../plugin/lib/datasources/zabbix")
@@ -17,7 +17,7 @@ local describe, it, expect = t.describe, t.it, t.expect
 local Z = require("../../lib/zabbix")
 local env = Z.env
 local mod: any = Zabbix
-local VERSIONS, DS, canon, panel, ctx, run = Z.VERSIONS, Z.DS, Z.canon, Z.panel, Z.ctx, Z.run
+local CASES, DS, canon, panel, ctx, run = Z.CASES, Z.DS, Z.canon, Z.panel, Z.ctx, Z.run
 
 local function data(outcome: any): any
 	assert(outcome.data, outcome.error)
@@ -50,22 +50,22 @@ local function withFunctions(target: any, fns: { any }): any
 	return c
 end
 
-for _, version in VERSIONS do
-	describe("Zabbix on Grafana " .. version, function()
+for _, c in CASES do
+	describe("Zabbix on " .. c.name, function()
 		it("counts the unacknowledged problems of the stat panel as Grafana's render shows (3)", function()
-			local outcome, rounds = run(version, panel(version, 5).targets)
+			local outcome, rounds = run(c, panel(c, 5).targets)
 			local frames = data(outcome).frames
 			expect(#frames).toBe(1)
 			expect(frames[1].fields[1].type).toBe("time")
 			-- One value field named after the target (`Count <refId>`).
 			expect(frames[1].name).toBe("Count A")
 			expect(counts(frames[1])).toEqual({ Value = 3 })
-			-- apiinfo.version comes first: every call's params depend on the Zabbix version (7.0 here).
+			-- apiinfo.version comes first: every call's params depend on the Zabbix version.
 			expect(rounds[1]).toEqual({ "apiinfo.version" })
 		end)
 
 		it("counts problems per severity for the piechart, one wide frame of six counts", function()
-			local outcome = run(version, panel(version, 6).targets)
+			local outcome = run(c, panel(c, 6).targets)
 			local frames = data(outcome).frames
 			expect(#frames).toBe(1)
 			expect(frames[1].name).toBe("wide")
@@ -82,7 +82,7 @@ for _, version in VERSIONS do
 		end)
 
 		it("lists the problems panel's rows newest first with severities and tags", function()
-			local outcome = run(version, panel(version, 7).targets)
+			local outcome = run(c, panel(c, 7).targets)
 			local frames = data(outcome).frames
 			local rows: { string } = {}
 			for _, f in frames do
@@ -108,8 +108,8 @@ for _, version in VERSIONS do
 		end)
 
 		it("mirrors sent traffic with the backend's scale(-1) and merges both series into one wide frame", function()
-			local p = panel(version, 1)
-			local outcome, rounds = run(version, p.targets, "zabbix_ds_query_1")
+			local p = panel(c, 1)
+			local outcome, rounds = run(c, p.targets, "ds_query_1")
 			expect(rounds).toEqual({ { "ds/query" } })
 			local frames = data(outcome).frames
 			expect(#frames).toBe(1)
@@ -131,7 +131,7 @@ for _, version in VERSIONS do
 		end)
 
 		it("converts Zabbix units: % to percent 0..100, B to bytes", function()
-			local cpu = data((run(version, panel(version, 3).targets, "zabbix_ds_query_3"))).frames
+			local cpu = data((run(c, panel(c, 3).targets, "ds_query_3"))).frames
 			for _, f in cpu[1].fields do
 				if f.type ~= "time" then
 					expect(f.config.unit).toBe("percent")
@@ -139,7 +139,7 @@ for _, version in VERSIONS do
 					expect(f.config.max).toBe(100)
 				end
 			end
-			local mem = data((run(version, panel(version, 4).targets, "zabbix_ds_query_4"))).frames
+			local mem = data((run(c, panel(c, 4).targets, "ds_query_4"))).frames
 			for _, f in mem[1].fields do
 				if f.type ~= "time" then
 					expect(f.config.unit).toBe("bytes")
@@ -150,11 +150,10 @@ for _, version in VERSIONS do
 		it("sends the metrics targets as the plugin's frontend does", function()
 			for _, pid in { 1, 3, 4 } do
 				local sent: any = nil
-				mod.step(mod.start(panel(version, pid).targets, ctx(), env), {}, env)
-				local _, reqs = mod.step(mod.start(panel(version, pid).targets, ctx(), env), {}, env)
+				mod.step(mod.start(panel(c, pid).targets, ctx(), env), {}, env)
+				local _, reqs = mod.step(mod.start(panel(c, pid).targets, ctx(), env), {}, env)
 				sent = json.decode(reqs[1].request.body)
-				local want =
-					json.decode(Fixtures.read("grafana/" .. version .. "/zabbix_ds_query_" .. pid .. ".request.json"))
+				local want = json.decode(Fixtures.read(Z.fixture(c, "ds_query_" .. pid) .. ".request.json"))
 				expect(#sent.queries).toBe(#want.queries)
 				for i, q in sent.queries do
 					local w = want.queries[i]
@@ -189,14 +188,14 @@ for _, version in VERSIONS do
 end
 
 describe("Zabbix Alias functions", function()
-	local version = "12.4.12"
-	local p = panel(version, 3)
+	local c = Z.case("12.4.12", "70")
+	local p = panel(c, 3)
 
 	it("setAlias names the series from its __zbx_* scoped variables", function()
 		local tg = withFunctions(p.targets[1], {
 			{ def = { name = "setAlias", category = "Alias" }, params = { "$__zbx_host_name CPU" } },
 		})
-		local frames = data((run(version, { tg }, "zabbix_ds_query_3"))).frames
+		local frames = data((run(c, { tg }, "ds_query_3"))).frames
 		local names: { string } = {}
 		for _, f in frames[1].fields do
 			if f.type ~= "time" then
@@ -211,7 +210,7 @@ describe("Zabbix Alias functions", function()
 		local tg = withFunctions(p.targets[1], {
 			{ def = { name = "replaceAlias", category = "Alias" }, params = { "/^(.*): CPU utilization$/", "$1 cpu" } },
 		})
-		local frames = data((run(version, { tg }, "zabbix_ds_query_3"))).frames
+		local frames = data((run(c, { tg }, "ds_query_3"))).frames
 		local names: { string } = {}
 		for _, f in frames[1].fields do
 			if f.type ~= "time" then
@@ -226,7 +225,7 @@ describe("Zabbix Alias functions", function()
 		local tg = withFunctions(p.targets[1], {
 			{ def = { name = "setAliasByRegex", category = "Alias" }, params = { "nni-edge-[a-z]+" } },
 		})
-		local frames = data((run(version, { tg }, "zabbix_ds_query_3"))).frames
+		local frames = data((run(c, { tg }, "ds_query_3"))).frames
 		local names: { string } = {}
 		for _, f in frames[1].fields do
 			if f.type ~= "time" then
@@ -239,7 +238,7 @@ describe("Zabbix Alias functions", function()
 end)
 
 describe("Zabbix errors", function()
-	local version = "12.4.12"
+	local c = Z.case("12.4.12", "70")
 
 	it("shows a downstream failure of /api/ds/query per target, as Grafana's panel does", function()
 		-- The shape Grafana answers when the Zabbix API behind the backend fails (seen on a live stack).
@@ -259,7 +258,7 @@ describe("Zabbix errors", function()
 				},
 			},
 		})
-		local outcome = run(version, panel(version, 1).targets, Support.body(body, 500))
+		local outcome = run(c, panel(c, 1).targets, Support.body(body, 500))
 		local d = data(outcome)
 		expect(#d.frames).toBe(0)
 		expect(d.errors).toEqual({
@@ -269,8 +268,8 @@ describe("Zabbix errors", function()
 	end)
 
 	it("fails the whole triggers query with the Zabbix API's own message", function()
-		local outcome = run(version, panel(version, 5).targets, nil, {
-			["problem.get"] = Support.response("grafana/" .. version .. "/zabbix_error_invalid_params.json", 500),
+		local outcome = run(c, panel(c, 5).targets, nil, {
+			["problem.get"] = Support.response(Z.fixture(c, "error_invalid_params") .. ".json", 500),
 		})
 		expect(outcome.data).toBeNil()
 		expect(type(outcome.error)).toBe("string")

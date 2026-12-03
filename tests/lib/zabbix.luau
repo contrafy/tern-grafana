@@ -3,6 +3,10 @@
 -- request is answered from the capture of exactly that request
 -- (scripts/fixtures/capture.sh capture_zabbix), so a request that differs
 -- from the browser plugin's fails the spec that sent it.
+--
+-- A case is one Grafana and one Zabbix server: its fixtures are
+-- grafana/<grafana>/zabbix<major><minor>_<name> (zabbix70_, zabbix80_), and
+-- M.CASES lists every pair MANIFEST.tsv holds a recording of.
 local Fixtures = require("./fixtures")
 local Support = require("./support")
 local Zabbix = require("../../plugin/lib/datasources/zabbix")
@@ -18,8 +22,38 @@ env.array = json.array
 M.env = env
 local mod: any = Zabbix
 
-local VERSIONS = { "11.6.16", "12.4.12", "13.3.1" }
 local API = ZabbixApi.path("zabbix")
+
+export type Case = { grafana: string, zabbix: string, name: string }
+
+-- "70" -> "7.0".
+local function zabbixLabel(zabbix: string): string
+	return string.sub(zabbix, 1, 1) .. "." .. string.sub(zabbix, 2)
+end
+
+local function case(grafana: string, zabbix: string): Case
+	return { grafana = grafana, zabbix = zabbix, name = "Grafana " .. grafana .. ", Zabbix " .. zabbixLabel(zabbix) }
+end
+
+-- Every (Grafana, Zabbix) pair with a recorded apiinfo.version, Grafana then Zabbix ascending.
+local CASES: { Case } = {}
+for line in string.gmatch(Fixtures.read("MANIFEST.tsv"), "[^\n]+") do
+	local grafana, zabbix = string.match(line, "^grafana/([^/]+)/zabbix(%d%d)_version%.json\t")
+	if grafana and zabbix then
+		table.insert(CASES, case(grafana, zabbix))
+	end
+end
+table.sort(CASES, function(a: Case, b: Case): boolean
+	if a.grafana ~= b.grafana then
+		return a.grafana < b.grafana
+	end
+	return a.zabbix < b.zabbix
+end)
+
+-- The fixture path of a case's capture NAME (without extension).
+local function fixture(c: Case, name: string): string
+	return "grafana/" .. c.grafana .. "/zabbix" .. c.zabbix .. "_" .. name
+end
 
 -- JSON with sorted keys: equal requests compare equal whatever the key order.
 local function canon(v: any): string
@@ -45,11 +79,12 @@ local function canon(v: any): string
 	return "{" .. table.concat(out, ",") .. "}"
 end
 
--- The recorded Zabbix API exchanges of one Grafana: request -> response path.
+-- The recorded Zabbix API exchanges of one case: request -> response path.
 type Exchange = { path: string, status: number }
 local recorded: { [string]: { [string]: Exchange } } = {}
-local function exchanges(version: string): { [string]: Exchange }
-	local cached = recorded[version]
+local function exchanges(c: Case): { [string]: Exchange }
+	local prefix = fixture(c, "")
+	local cached = recorded[prefix]
 	if cached then
 		return cached
 	end
@@ -57,25 +92,18 @@ local function exchanges(version: string): { [string]: Exchange }
 	for line in string.gmatch(Fixtures.read("MANIFEST.tsv"), "[^\n]+") do
 		local cols = string.split(line, "\t")
 		local path, req = cols[1], cols[7]
-		if
-			string.find(path, "grafana/" .. version .. "/zabbix_", 1, true) == 1
-			and cols[3] == API
-			and req ~= nil
-			and req ~= "-"
-		then
+		if string.find(path, prefix, 1, true) == 1 and cols[3] == API and req ~= nil and req ~= "-" then
 			out[canon(json.decode(Fixtures.read(req)))] = { path = path, status = tonumber(cols[4]) :: number }
 		end
 	end
-	recorded[version] = out
+	recorded[prefix] = out
 	return out
 end
 
-local function dashboard(version: string): any
-	return json.decode(Fixtures.read("grafana/" .. version .. "/dashboard_tern_s4_zabbix.json")).dashboard
-end
-
-local function panel(version: string, id: number): any
-	for _, p in dashboard(version).panels do
+-- Dashboard tern-s4-zabbix as the case's Grafana answers it.
+local function panel(c: Case, id: number): any
+	local dashboard = json.decode(Fixtures.read("grafana/" .. c.grafana .. "/dashboard_tern_s4_zabbix.json")).dashboard
+	for _, p in dashboard.panels do
 		if p.id == id then
 			return p
 		end
@@ -99,11 +127,11 @@ local function ctx(): any
 	}
 end
 
--- Runs the targets to their outcome against what `version` recorded. `dsq`
--- is the recorded /api/ds/query answer (or a response) for metrics targets;
--- `over` answers chosen Zabbix API methods. Returns the outcome and the
--- methods called, round by round.
-local function run(version: string, targets: { any }, dsq: any?, over: { [string]: any }?): (any, { { string } })
+-- Runs the targets to their outcome against what case `c` recorded. `dsq`
+-- is the name of the recorded /api/ds/query answer ("ds_query_1") or a
+-- response for metrics targets; `over` answers chosen Zabbix API methods.
+-- Returns the outcome and the methods called, round by round.
+local function run(c: Case, targets: { any }, dsq: any?, over: { [string]: any }?): (any, { { string } })
 	local rounds: { { string } } = {}
 	local job, reqs, outcome = mod.step(mod.start(targets, ctx(), env), {}, env)
 	while outcome == nil do
@@ -116,7 +144,7 @@ local function run(version: string, targets: { any }, dsq: any?, over: { [string
 			if req.path == "/api/ds/query" then
 				table.insert(round, "ds/query")
 				answers[r.tag] = if type(dsq) == "string"
-					then Support.response("grafana/" .. version .. "/" .. dsq .. ".json")
+					then Support.response(fixture(c, dsq) .. ".json")
 					else assert(dsq, "unexpected /api/ds/query")
 			else
 				expect(req.path).toBe(API)
@@ -124,8 +152,8 @@ local function run(version: string, targets: { any }, dsq: any?, over: { [string
 				table.insert(round, body.method)
 				local answer = over and over[body.method]
 				if answer == nil then
-					local ex = exchanges(version)[canon(body)]
-					assert(ex, "not recorded on " .. version .. ": " .. req.body)
+					local ex = exchanges(c)[canon(body)]
+					assert(ex, "not recorded on " .. c.name .. ": " .. req.body)
 					answer = Support.response(ex.path, ex.status)
 				end
 				answers[r.tag] = answer
@@ -137,7 +165,9 @@ local function run(version: string, targets: { any }, dsq: any?, over: { [string
 	return outcome, rounds
 end
 
-M.VERSIONS = VERSIONS
+M.CASES = CASES
+M.case = case
+M.fixture = fixture
 M.API = API
 M.DS = DS
 M.canon = canon

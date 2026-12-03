@@ -11,7 +11,7 @@
 #   scripts/stack.sh capture [--refresh [PATTERN]]
 #                                   record new fixtures into tests/fixtures (scripts/fixtures/capture.sh);
 #                                   existing ones are only overwritten with --refresh matching PATTERN
-#   scripts/stack.sh zabbix         start the opt-in Zabbix 7.0 profile and seed it (dev/zabbix/bootstrap.sh)
+#   scripts/stack.sh zabbix         start the opt-in Zabbix 8.0 profile and seed it (dev/zabbix/bootstrap.sh)
 #   scripts/stack.sh token-path G   print the token file path for G (grafana12|grafana11|grafana13), never the token
 #
 # Tokens live only in .sandbox/stack/<grafana>.token (mode 0600) and are never printed. Every
@@ -187,11 +187,27 @@ seed() {
 	fi
 }
 
+# postgres_guard: a postgres image refuses a data directory from another major version (and 18 moved
+# PGDATA to /var/lib/postgresql/18/docker). The data is only what dev/postgres seeds plus the Zabbix
+# profile's database, so when the existing container's major differs from dev/compose.yml's, drop that
+# container with its anonymous volume (and the Zabbix containers that use it) instead of migrating.
+postgres_guard() {
+	cid=$(dc ps -aq postgres 2>/dev/null) || return 0
+	[ -n "$cid" ] || return 0
+	have=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$cid" | sed -n 's/^PG_MAJOR=//p')
+	want=$(dc config --format json | jq -r '.services.postgres.image' | sed -n 's/^[^:]*:\([0-9][0-9]*\).*/\1/p')
+	[ -n "$have" ] && [ -n "$want" ] && [ "$have" != "$want" ] || return 0
+	log "postgres $have -> $want: removing the old container and its data volume; dev/postgres reseeds it" \
+		"(rerun 'sh $0 zabbix' for the Zabbix profile)"
+	dc --profile zabbix rm -s -f -v postgres zabbix-server zabbix-web zabbix-agent >/dev/null
+}
+
 cmd_up() {
 	require_tools
 	mkdir -p "$STATE"
 	chmod 700 "$ROOT/.sandbox" "$STATE"
 	log "starting containers"
+	postgres_guard
 	dc up -d --wait --wait-timeout "$WAIT_SECS"
 	log "waiting for endpoints"
 	wait_url grafana12 http://127.0.0.1:3000/api/health
@@ -341,6 +357,7 @@ capture)
 	;;
 zabbix)
 	require_tools
+	postgres_guard
 	dc --profile zabbix up -d zabbix-server zabbix-web zabbix-agent
 	exec sh "$ROOT/dev/zabbix/bootstrap.sh"
 	;;

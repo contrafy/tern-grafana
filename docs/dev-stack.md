@@ -16,7 +16,7 @@ Needs Docker with the compose v2 plugin, `curl` and `jq`. Nothing is installed o
 | `sh scripts/stack.sh status` | Container state, endpoint readiness, firing alert counts per server, log and trace presence. |
 | `sh scripts/stack.sh smoke` | Fail unless every Prometheus, Alertmanager and Grafana has a firing alert, dashboards are provisioned, exemplars, logs and traces are queryable and the renderer answers (retries up to `STACK_WAIT_SECS`, default 240). Used by CI after `up`. |
 | `make fixtures-capture` / `sh scripts/stack.sh capture` | Record fixtures (see below). |
-| `sh scripts/stack.sh zabbix` | Start the opt-in Zabbix 7.0 profile and seed it with `dev/zabbix/bootstrap.sh` (idempotent; `down` removes it too). |
+| `sh scripts/stack.sh zabbix` | Start the opt-in Zabbix 8.0 profile and seed it with `dev/zabbix/bootstrap.sh` (idempotent; `down` removes it too). |
 | `sh scripts/stack.sh token-path grafana12` | Print the token file path (never the token). |
 | `make fixtures` / `sh scripts/fixtures/embed.sh` | Embed `tests/fixtures/**` into the gitignored `tests/fixtures/generated.luau` for specs. |
 | `python3 scripts/fake-irm/server.py [PORT] [UPSTREAM]` | A fake Grafana IRM (default `127.0.0.1:13900`) serving the scrubbed `tests/fixtures/irm/` captures, dates moved to today, on the IRM paths (settings, OnCall `/oncall/api/v1/*`, Incident RPCs); every other request is proxied to UPSTREAM (default Grafana 12). |
@@ -32,18 +32,18 @@ All published ports bind to `127.0.0.1`.
 | grafana11 | `grafana/grafana:11.6.16` | 3011 | Deliberately without a renderer, so the "no renderer" path is real. |
 | grafana13 | `grafana/grafana:13.3.1` (digest pinned) | 3013 | Uses the image renderer (with a local renderer token: 13 refuses the default one). New gauge and new dashboard layouts are on by default; feature toggle `table.autoColumnWidths` on (Grafana Cloud sizes table columns to their content). The latest stable 13.x (no 13.4 image is published yet; see "Grafana 13.4" below). |
 | renderer | `grafana/grafana-image-renderer:v5.12.7` | internal 8081 | Grafana 12 and 13; accepts the default token (12) and `tern-dev-renderer` (13). |
-| prometheus3 | `quay.io/prometheus/prometheus:v3.15.0` | 9090 | Exemplar storage, remote-write receiver. |
-| prometheus2 | `quay.io/prometheus/prometheus:v2.53.5` | 9091 | 2.53 LTS, same config and rules as prometheus3. |
+| prometheus3 | `quay.io/prometheus/prometheus:v3.16.0` (digest pinned) | 9090 | Exemplar storage, remote-write receiver. |
+| prometheus2 | `prom/prometheus:v2.53.5` (digest pinned) | 9091 | 2.53 LTS, same config and rules as prometheus3. Docker Hub's copy of the quay.io image, so dependabot (`.github/dependabot.yml`) can limit it to 2.53.x patches without holding back prometheus3. |
 | alertmanager | `quay.io/prometheus/alertmanager:v0.34.1` | 9093 | Receives from both Prometheus servers and every Grafana. |
-| loki | `grafana/loki:3.7.8` | 3100 | Volume API enabled. |
+| loki | `grafana/loki:3.7.9` | 3100 | Volume API enabled. |
 | tempo | `grafana/tempo:3.1.1` | 3200 | Single binary (live store, backend worker; no ingester or compactor in 3.x); OTLP gRPC/HTTP internal (4317/4318); metrics generator on. |
 | node-exporter | `quay.io/prometheus/node-exporter:v1.12.1` | internal | Scrape target. |
-| postgres | `postgres:17.6-alpine` | internal 5432 | Seeded once from `dev/postgres/init.sql`; datasource `postgres` in every Grafana. |
+| postgres | `postgres:18.7-alpine` (digest pinned) | internal 5432 | Seeded once from `dev/postgres/init.sql`; datasource `postgres` in every Grafana; also holds the Zabbix profile's database. Data in the image's anonymous volume (`/var/lib/postgresql`). Postgres refuses a data directory from another major version, so when the existing container's major differs from the pinned one, `up` and `zabbix` remove it with its volume and let it reseed (rerun `zabbix` afterwards). |
 | loggen | `quay.io/curl/curl:8.23.0` | none | `dev/generators/loggen.sh`: labeled logs every 2 s, plus one line per recent Tempo trace every 10 s. |
 | tracegen-frontend, tracegen-payments | `ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.163.0` | none | OTLP traces; payments spans carry error status. |
-| logcli | `grafana/logcli:3.7.8` | none | Profile `tools`; only used by `capture` via `docker compose run`. |
-| jsonapi | `busybox:1.37.0-musl` (digest pinned) | internal 8080 | Static OpenWeatherMap-like documents from `dev/json/` for the JSON API datasources. |
-| zabbix-server, zabbix-web, zabbix-agent | `zabbix/zabbix-{server-pgsql,web-nginx-pgsql,agent2}:alpine-7.0.32` (digests pinned) | web 18080 | Profile `zabbix`, opt-in: `sh scripts/stack.sh zabbix`. Database `zabbix` in the postgres service (created by the server image on first start). Admin / `zabbix`. |
+| logcli | `grafana/logcli:3.7.9` | none | Profile `tools`; only used by `capture` via `docker compose run`. Kept at Loki's version. |
+| jsonapi | `busybox:1.38.0-musl` (digest pinned) | internal 8080 | Static OpenWeatherMap-like documents from `dev/json/` for the JSON API datasources. |
+| zabbix-server, zabbix-web, zabbix-agent | `zabbix/zabbix-{server-pgsql,web-nginx-pgsql,agent2}:alpine-8.0.0` (digests pinned) | web 18080 | Profile `zabbix`, opt-in: `sh scripts/stack.sh zabbix`. Database `zabbix` in the postgres service (created by the server image on first start). Admin / `zabbix`. |
 
 promtool and amtool run from the prometheus and alertmanager images (`docker compose run --entrypoint`).
 
@@ -92,7 +92,10 @@ Changing `GF_INSTALL_PLUGINS` recreates the Grafana containers, which wipes thei
   (variable `DS_ZABBIX`): two transit timeseries (received, sent with `scale(-1)`, stacked, legend
   p95/max), CPU and memory panels for unit conversion, stat "Unacknowledged Problems" (triggers count,
   minSeverity 2, unacknowledged), piechart of six per-severity triggers counts, and the triggers
-  (problems) panel with a `Priority:1` tag filter.
+  (problems) panel with a `Priority:1` tag filter. Fixtures `grafana/<version>/zabbix<major><minor>_*`
+  (`capture_zabbix`), one set per Zabbix version captured: `zabbix70_` (7.0 LTS, recorded on 7.0.32) and
+  `zabbix80_` (8.0 LTS, the pinned profile). The specs run every recorded Grafana and Zabbix pair;
+  recording 7.0 again needs the 7.0 images in place of the profile's.
 - Cardinality (`grafanacloud-cardinality-datasource`) is Grafana Cloud only; it has no dev install.
 
 ### What the data looks like

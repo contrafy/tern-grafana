@@ -14,3 +14,9 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # The prometheus2 service is the deliberate Prometheus 2.53 LTS test target (prometheus3 covers 3.x).
+      # It pulls from Docker Hub (prom/prometheus) so this rule does not hold back prometheus3, which pulls
+      # the same image from quay.io (prometheus/prometheus): patch releases only.
+      - dependency-name: prom/prometheus
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

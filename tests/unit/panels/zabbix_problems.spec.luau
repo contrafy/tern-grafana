@@ -13,18 +13,18 @@ local describe, it, expect = t.describe, t.it, t.expect
 local env = Z.env
 local OPTS: any = { key = "p" }
 
-local function frames(version: string): { any }
-	local outcome = Z.run(version, Z.panel(version, 7).targets)
+local function frames(c: Z.Case): { any }
+	local outcome = Z.run(c, Z.panel(c, 7).targets)
 	assert(outcome.data, outcome.error)
 	return outcome.data.frames
 end
 
-for _, version in Z.VERSIONS do
-	describe("Zabbix Problems panel on Grafana " .. version, function()
-		local panel = Z.panel(version, 7)
+for _, c in Z.CASES do
+	describe("Zabbix Problems panel on " .. c.name, function()
+		local panel = Z.panel(c, 7)
 
 		it("lists both targets' problems by severity, then time, then event id, newest first", function()
-			local rows = ZabbixProblems.rows(frames(version), ZabbixProblems.options(panel, env), env)
+			local rows = ZabbixProblems.rows(frames(c), ZabbixProblems.options(panel, env), env)
 			local got: { string } = {}
 			for _, r in rows do
 				table.insert(got, string.format("%s %d %s", r.eventid, r.severity, r.host or ""))
@@ -41,7 +41,7 @@ for _, version in Z.VERSIONS do
 		end)
 
 		it("shows the columns its options turn on and fills severity cells with the severity's color", function()
-			local view = ZabbixProblems.view(panel, frames(version), env, OPTS)
+			local view = ZabbixProblems.view(panel, frames(c), env, OPTS)
 			local heads: { string } = {}
 			for _, h in
 				S.findAll(view, function(n)
@@ -70,6 +70,8 @@ for _, version in Z.VERSIONS do
 end
 
 describe("Zabbix Problems panel", function()
+	local c = Z.case("12.4.12", "70")
+
 	it("colors tags by EventTag.tsx's hash of the lower-cased tag name", function()
 		-- Expected values from the browser's own djb2 (JavaScript, 32-bit shifts).
 		expect(ZabbixProblems.tagColor("Priority")).toBe("#BF1B00")
@@ -79,14 +81,14 @@ describe("Zabbix Problems panel", function()
 	end)
 
 	it("says No problems found without problems", function()
-		local view = ZabbixProblems.view(Z.panel("12.4.12", 7), {}, env, OPTS)
+		local view = ZabbixProblems.view(Z.panel(c, 7), {}, env, OPTS)
 		expect(string.find(S.text(view), "No problems found", 1, true) ~= nil).toBe(true)
 	end)
 
 	it("draws one card per problem in the list layout", function()
-		local panel = S.clone(Z.panel("12.4.12", 7))
+		local panel = S.clone(Z.panel(c, 7))
 		panel.options.layout = "list"
-		local view = ZabbixProblems.view(panel, frames("12.4.12"), env, OPTS)
+		local view = ZabbixProblems.view(panel, frames(c), env, OPTS)
 		local cards = S.findAll(view, function(n)
 			return n.p and n.p.class == "tgz-card"
 		end)

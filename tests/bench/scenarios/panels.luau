@@ -298,7 +298,8 @@ local function zabbixCase(opts: any): { [string]: any }?
 		return nil
 	end
 	local Z = require("../../lib/zabbix")
-	local panel = Z.panel(VERSION, 7)
+	local c = Z.case(VERSION, "70")
+	local panel = Z.panel(c, 7)
 	local m: { [string]: any } = {}
 	Bench.put(
 		m,
@@ -306,10 +307,10 @@ local function zabbixCase(opts: any): { [string]: any }?
 		Bench.sample(opts.warmup, opts.iters, function()
 			return nil
 		end, function()
-			Z.run(VERSION, panel.targets)
+			Z.run(c, panel.targets)
 		end)
 	)
-	local recorded = Z.run(VERSION, panel.targets).data.frames
+	local recorded = Z.run(c, panel.targets).data.frames
 	local PROBLEMS = 500
 	local templates: { any } = {}
 	for _, f in recorded do

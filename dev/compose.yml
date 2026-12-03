@@ -84,7 +84,7 @@ services:
       AUTH_TOKEN: "-,tern-dev-renderer"
 
   prometheus3:
-    image: quay.io/prometheus/prometheus:v3.15.0
+    image: quay.io/prometheus/prometheus:v3.16.0@sha256:9332054523223e2ddc18d8101799d54a4a8d823b030c53216f063a6c117773cd
     ports: ["127.0.0.1:9090:9090"]
     command: &prom-args
       - --config.file=/etc/prometheus/prometheus.yml
@@ -101,8 +101,10 @@ services:
       timeout: 3s
       retries: 30
 
+  # The Prometheus 2.53 LTS test target: stays on 2.53.x. Pulled from Docker Hub (the same image as
+  # quay.io's) so dependabot's patch-only rule for prom/prometheus leaves prometheus3 alone.
   prometheus2:
-    image: quay.io/prometheus/prometheus:v2.53.5
+    image: prom/prometheus:v2.53.5@sha256:7a34573f0b9c952286b33d537f233cd5b708e12263733aa646e50c33f598f16c
     ports: ["127.0.0.1:9091:9090"]
     command: *prom-args
     volumes:
@@ -125,9 +127,10 @@ services:
       retries: 30
 
   # SQL datasource panels (dashboard tern-sql): seeded by dev/postgres/init.sql, reached by the
-  # Grafanas on the stack network only.
+  # Grafanas on the stack network only. Its data lives in the image's anonymous volume
+  # (/var/lib/postgresql since 18); a major version change makes scripts/stack.sh drop and reseed it.
   postgres:
-    image: postgres:17.6-alpine
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     environment:
       POSTGRES_USER: tern
       POSTGRES_PASSWORD: tern-dev
@@ -217,11 +220,11 @@ services:
       timeout: 3s
       retries: 30
 
-  # Opt-in Zabbix 7.0 (`sh scripts/stack.sh zabbix`): server and web share database `zabbix` in the
+  # Opt-in Zabbix 8.0 (`sh scripts/stack.sh zabbix`): server and web share database `zabbix` in the
   # postgres service (the server image creates it on first start), agent2 is polled by every host
   # dev/zabbix/bootstrap.sh creates. Web UI and API on 127.0.0.1:18080 (Admin / zabbix).
   zabbix-server:
-    image: zabbix/zabbix-server-pgsql:alpine-7.0.32@sha256:401dc90cff398aaf6a0fa72625f4b9b57407e61231f94e13e7f4e68aeff0c42c
+    image: zabbix/zabbix-server-pgsql:alpine-8.0.0@sha256:27a82a0d504e63943697bdccc964e0a8270d7c0176f4f922161bd482eec5b95c
     profiles: [zabbix]
     depends_on:
       postgres: {condition: service_healthy}
@@ -232,7 +235,7 @@ services:
       POSTGRES_DB: zabbix
 
   zabbix-web:
-    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0.32@sha256:a54ce2e19aaf0a61609e4bbc7ec01c16bef504e6e1c51e3854120ac76d2dbaeb
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-8.0.0@sha256:ed54de937d313cabb653464d0b5356c03a325ab44ee67a1784e881962382b113
     profiles: [zabbix]
     depends_on: [zabbix-server]
     ports: ["127.0.0.1:18080:8080"]
@@ -242,7 +245,7 @@ services:
       PHP_TZ: UTC
 
   zabbix-agent:
-    image: zabbix/zabbix-agent2:alpine-7.0.32@sha256:aa8fa07dbd41e148b6156555bf10ba6d928efa40f9a4632d6787fb90d4756679
+    image: zabbix/zabbix-agent2:alpine-8.0.0@sha256:e345c79a87641601704a1683df3d4b463dd2686aee2c72e8efe18e5b130ceb00
     profiles: [zabbix]
     depends_on: [zabbix-server]
     environment:
@@ -252,7 +255,7 @@ services:
 
   # CLI-only image for fixture capture (`docker compose run --rm logcli ...`); never started by `up`.
   logcli:
-    image: grafana/logcli:3.7.8
+    image: grafana/logcli:3.7.9
     profiles: [tools]
     environment:
       LOKI_ADDR: http://loki:3100

@@ -667,28 +667,33 @@ capture_json_api() {
 	get s4_json_unknown_datasource "$proxy/json-no-such-uid"
 }
 
-# capture_zabbix: dashboard tern-s4-zabbix on the opt-in Zabbix 7.0 profile (skipped while it is down).
+# capture_zabbix: dashboard tern-s4-zabbix on the opt-in Zabbix profile (skipped while it is down), as
+# grafana/<version>/zabbix<major><minor>_<name> (zabbix80_ for Zabbix 8.0.x), so recordings of several
+# Zabbix versions sit side by side (tests/lib/zabbix.luau runs every pair).
 # Metrics panels 1, 3, 4: their /api/ds/query as the Zabbix plugin's frontend sends it (targets migrated
 # to schema 13; the filters hold no variables). Triggers count (stat 5, piechart 6) and problems (7): the
-# Zabbix API calls the plugin's browser chains make through resources/zabbix-api for Zabbix 7.0
+# Zabbix API calls the plugin's browser chains make through resources/zabbix-api for Zabbix 7.0 and later
 # (getParamsKeyByVersion: with_hosts, selectHostGroups, proxy `name`), each with the ids of the answers
 # before it, as lib/datasources/zabbix_api.luau sends them.
 capture_zabbix() {
 	zpath=/api/datasources/uid/zabbix/resources/zabbix-api
-	if ! auth_conf | curl -fsS -K - --max-time 10 -H 'Content-Type: application/json' \
-		-d '{"method":"apiinfo.version","params":{}}' "$BASE$zpath" 2>/dev/null | jq -e '.result' >/dev/null; then
+	zver=$(auth_conf | curl -fsS -K - --max-time 10 -H 'Content-Type: application/json' \
+		-d '{"method":"apiinfo.version","params":{}}' "$BASE$zpath" 2>/dev/null | jq -r '.result // empty') || zver=
+	if [ -z "$zver" ]; then
 		log "  zabbix profile not running (sh scripts/stack.sh zabbix): no Zabbix fixtures"
 		return 0
 	fi
+	zp=zabbix$(printf '%s' "$zver" | sed -n 's/^\([0-9]\)\.\([0-9]\).*/\1\2/p')_
+	[ "$zp" != zabbix_ ] || die "unexpected Zabbix version '$zver'"
 	zcall() { # zcall NAME METHOD PARAMS_JSON
-		req "zabbix_$1" POST "$zpath" "$(jq -cn --arg m "$2" --argjson p "$3" '{method: $m, params: $p}')"
+		req "$zp$1" POST "$zpath" "$(jq -cn --arg m "$2" --argjson p "$3" '{method: $m, params: $p}')"
 	}
 	dash=$ROOT/dev/grafana/dashboards/tern-s4-zabbix.json
 	for pid in 1 3 4; do
 		body=$(jq -c --argjson pid "$pid" --argjson now "$((NOW * 1000))" --arg trace_id "" \
 			-f "$ROOT/scripts/fixtures/panel_query.jq" "$dash" |
 			jq -c '.queries |= map(.datasource.uid = "zabbix" | .schema = 13)')
-		req "zabbix_ds_query_$pid" POST /api/ds/query "$body"
+		req "${zp}ds_query_$pid" POST /api/ds/query "$body"
 	done
 	zcall version apiinfo.version '{}'
 	zcall groups hostgroup.get '{"output":["name","groupid"],"sortfield":"name","with_hosts":true}'

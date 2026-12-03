@@ -128,7 +128,7 @@ datasources:
     jsonData:
       queryParams: units=imperial&appid=tern-fake-appid-0123456789abcdef
 
-  # Zabbix 7.0 (profile zabbix, dashboard tern-s4-zabbix). Errors until `sh scripts/stack.sh zabbix` ran.
+  # Zabbix 8.0 (profile zabbix, dashboard tern-s4-zabbix). Errors until `sh scripts/stack.sh zabbix` ran.
   - name: Zabbix
     uid: zabbix
     type: alexanderzobnin-zabbix-datasource
