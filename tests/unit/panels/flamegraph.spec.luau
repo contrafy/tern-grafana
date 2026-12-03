@@ -55,8 +55,9 @@ describe("flame graph " .. version, function()
 		-- murmur3("db.") % 24 = 18: #65c5db, as in Grafana's render.
 		expect(string.find(svg, 'fill="#65c5db"', 1, true) ~= nil).toBe(true)
 		expect(S.text(node)).toContain("1000 | 1 K samples (Count)")
+		-- Grafana draws the top table with its table component, in its type.
 		local top = S.find(node, function(n)
-			return n.p and n.p.role == "tern-grafana.flamegraph-top"
+			return n.p and n.p.role == "tern-grafana.table"
 		end)
 		expect(S.text(top)).toContain("db.query350350")
 	end)

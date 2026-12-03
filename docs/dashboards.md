@@ -392,15 +392,18 @@ the obvious. In the grid every panel is cut at its Grafana height (gridPos rows)
   data-links, actions and custom cell types take the ladder. `custom.align`, `custom.hidden`, `options.sortBy`
   and the footer (`options.footer` with its reducer, or per-field `custom.footer.reducers`) apply.
 - **Type.** Cells and headers are drawn in Tern's sans (Geist) at Grafana's 14 px, headers at weight 500,
-  tracked so text runs as wide as Grafana's Inter: a cell Grafana fits (a date, a long label) fits in Tern too,
-  and one Grafana cuts to an ellipsis is cut at about the same character. JSON view cells stay monospace.
+  tracked so text runs as wide as Grafana's Inter, with TableNG's cell padding and proportional digits: a cell
+  Grafana fits (a date, a long label) fits in Tern too, and one Grafana cuts is cut at about the same character.
+  JSON view cells stay monospace. The flame graph's top table is drawn the same way.
 - **Columns.** Sized as Grafana 13's table does, by the server's `table.autoColumnWidths` OpenFeature flag (read
   from Grafana's `/ofrep/v1/evaluate/flags/...` endpoint once per dashboard load, as its frontend reads it; on in
-  Grafana Cloud, off by default and before Grafana 13). Always `custom.width` exactly. With the flag on, other
-  columns are as wide as their content (at least `custom.minWidth`, at most 400 px; a gauge column 150 px or its
-  header) without shrinking, so a table wider than its card scrolls sideways instead of squeezing columns to an
-  ellipsis; with no `custom.width` column, the columns share the leftover width. With it off, the other columns
-  share the card's width, each at least `custom.minWidth` or 150 px, their text cut short.
+  Grafana Cloud, off by default and before Grafana 13). Always `custom.width` exactly. With the flag on, every
+  other column takes the width Grafana estimates for it: its longest value's length (from up to 100 sampled
+  rows) at Inter's average character width plus the cell padding, or its header and sort icon, at least
+  `custom.minWidth` (or 50 px), at most 400 px; a gauge column 150 px or its header. Text longer than the
+  estimate is cut, as in Grafana, and a table wider than its card scrolls sideways. With no `custom.width`
+  column, the columns share the leftover width (equally; Grafana gives more to wider text columns). With it
+  off, the other columns share the card's width, each at least `custom.minWidth` or 150 px, their text cut short.
 - **Data links.** A field's data links (from the field config or the frame) draw its cells as links; a click
   opens the first one in the browser pane, with the cell's values and the dashboard's variables filled in.
 - **Pagination.** `options.enablePagination` (`options.footer.enablePagination` before Grafana 12.2) pages the

@@ -94,6 +94,10 @@ export type Column = {
 	-- custom.width and custom.minWidth in px.
 	width: number?,
 	min_width: number?,
+	-- table.autoColumnWidths on: the width computeContentAwareColWidths
+	-- gives the column before it grows into leftover room (px, rounded up),
+	-- or nil where TableNG measures what the plugin does not (pills).
+	content_width: number?,
 }
 
 export type Pager = {
@@ -149,6 +153,91 @@ M.MAX_WIDTH_CLASS = 80
 -- TableNG COLUMN.DEFAULT_WIDTH: an auto column's floor when the columns
 -- share the width (table.autoColumnWidths off).
 M.DEFAULT_WIDTH = 150
+
+-- computeContentAwareColWidths' measures, which TableNG takes from Inter
+-- 14 px at its 0.15 px letter-spacing: a text column is its longest value's
+-- length (UTF-16 units) times AVG_CHAR_WIDTH (Inter's mean advance over
+-- createTypographyContext's sample sentence, plus the spacing twice), JSON
+-- times MONO_CHAR_WIDTH, plus CELL_CHROME (6 px padding each side and a
+-- 1 px border) and TEXT_WIGGLE for string and time fields; a header is its
+-- label measured exactly (Geist Medium tracked like the drawn header) plus
+-- CELL_CHROME and HEADER_ICON for each affordance beside it.
+M.AVG_CHAR_WIDTH = 7.429
+M.MONO_CHAR_WIDTH = 8.7
+M.CELL_CHROME = 13
+M.TEXT_WIGGLE = 6
+M.HEADER_ICON = 22
+M.HEADER_TRACKING = 0.25
+-- COLUMN.MIN_WIDTH, MAX_AUTO_WIDTH; graphical cells (gauges) take
+-- DEFAULT_WIDTH.
+M.MIN_WIDTH = 50
+M.MAX_AUTO_WIDTH = 400
+-- panels.css has tgp-aw-<MIN_WIDTH> .. tgp-aw-<MAX_AUTO_WIDTH>, every
+-- AUTO_STEP px.
+M.AUTO_STEP = 2
+
+-- JavaScript's string length: UTF-16 code units.
+local function jsLength(s: string): number
+	if utf8.len(s) == nil then
+		return #s
+	end
+	local n = 0
+	for _, c in utf8.codes(s) do
+		n += if c > 0xFFFF then 2 else 1
+	end
+	return n
+end
+
+-- sampleIndices (1-based): every row up to `size`, else `size` rows spread
+-- evenly from the first to the last.
+function M.sampleIndices(total: number, size: number): { number }
+	local n = math.min(size, total)
+	if n <= 0 then
+		return {}
+	elseif n == 1 then
+		return { 1 }
+	end
+	local step = (total - 1) / (n - 1)
+	local out: { number } = table.create(n)
+	for k = 0, n - 1 do
+		-- Math.round: halves round up.
+		out[k + 1] = math.floor(k * step + 0.5) + 1
+	end
+	return out
+end
+
+-- measureHeaderWidth: the label, the cell chrome and the header's icons
+-- (sort unless custom.sortable is false, filter, tooltip, type icon).
+function M.headerWidth(name: string, custom: { [string]: any }, typeIcons: boolean): number
+	local icons = (if custom.sortable ~= false then 1 else 0)
+		+ (if custom.filterable == true then 1 else 0)
+		+ (if custom.headerTooltip then 1 else 0)
+		+ (if typeIcons then 1 else 0)
+	return math.ceil(Geist.px(name, Geist.MEDIUM, M.FONT_SIZE, M.HEADER_TRACKING))
+		+ M.CELL_CHROME
+		+ icons * M.HEADER_ICON
+end
+
+-- The content width of a column (before the clamp) from its cell kind,
+-- field type and the texts of its sampled cells; nil for pills.
+function M.cellWidth(kind: string, fieldType: string?, texts: { string }): number?
+	if kind == "gauge" then
+		return M.DEFAULT_WIDTH
+	elseif kind == "markdown" then
+		return 0
+	elseif kind == "pill" then
+		return nil
+	end
+	local longest = 0
+	for _, t in texts do
+		longest = math.max(longest, jsLength(t))
+	end
+	if kind == "json-view" then
+		return longest * M.MONO_CHAR_WIDTH + M.CELL_CHROME
+	end
+	local w = longest * M.AVG_CHAR_WIDTH + M.CELL_CHROME
+	return if fieldType == "string" or fieldType == "time" then w + M.TEXT_WIGGLE else w
+end
 
 -- Cell types drawn natively; the others ladder with their reason.
 local UNSUPPORTED: { [string]: string } = {
@@ -388,6 +477,24 @@ local function jsonText(env: Env, value: any, displayed: string): string
 		return spaced(displayed)
 	end
 	return displayed
+end
+
+-- A cell's display: the display processor's, JSON view's text, objects as JSON.
+local function cellDisplay(
+	item: Item,
+	kind: string,
+	value: any,
+	disp: FieldConfig.Options,
+	env: Env
+): FieldConfig.Display
+	local d = FieldConfig.display(item, value, disp)
+	if kind == "json-view" then
+		d.text = jsonText(env, value, FieldConfig.joined(d))
+		d.prefix, d.suffix = "", ""
+	elseif type(value) == "table" and value ~= Frame.NULL then
+		d.text = env.encode(value)
+	end
+	return d
 end
 
 type Stop = { at: number, class: string }
@@ -760,14 +867,8 @@ function M.build(panel: any, frames: { Frame }, env: Env, opts: Common.Options):
 		for c, col in columns do
 			local item = col.item
 			local value = item.field.values[idx]
-			local d = FieldConfig.display(item, value, disp)
 			local kind = kinds[c]
-			if kind == "json-view" then
-				d.text = jsonText(env, value, FieldConfig.joined(d))
-				d.prefix, d.suffix = "", ""
-			elseif type(value) == "table" and value ~= Frame.NULL then
-				d.text = env.encode(value)
-			end
+			local d = cellDisplay(item, kind, value, disp, env)
 			local co = cellOpts[c]
 			local cell: Cell = {
 				text = FieldConfig.joined(d),
@@ -823,6 +924,37 @@ function M.build(panel: any, frames: { Frame }, env: Env, opts: Common.Options):
 				end
 			end
 			col.value_width = math.min(math.ceil(px / M.VALUE_STEP), M.MAX_VALUE_WIDTH)
+		end
+	end
+	-- table.autoColumnWidths (computeContentAwareColWidths): an auto column
+	-- is as wide as its content, sampled from its unsorted values, and its
+	-- header, at least custom.minWidth or MIN_WIDTH, at most MAX_AUTO_WIDTH.
+	if opts.features ~= nil and (opts.features :: { [string]: boolean })["table.autoColumnWidths"] == true then
+		local showHeader = Json.bool(env, Json.path(env, panel, "options", "showHeader")) ~= false
+		local typeIcons = Json.bool(env, Json.path(env, panel, "options", "showTypeIcons")) == true
+		local auto = 0
+		for _, col in columns do
+			if col.width == nil then
+				auto += 1
+			end
+		end
+		local sample = math.min(100, math.max(20, math.floor(2000 / math.max(auto, 1))))
+		for c, col in columns do
+			if col.width == nil then
+				local item = col.item
+				local values = item.field.values
+				local texts: { string } = {}
+				for _, i in M.sampleIndices(#values, sample) do
+					table.insert(texts, FieldConfig.joined(cellDisplay(item, kinds[c], values[i], disp, env)))
+				end
+				local content = M.cellWidth(kinds[c], item.field.type, texts)
+				if content then
+					local header = if showHeader then M.headerWidth(col.head, item.config.custom, typeIcons) else 0
+					local floor = math.max(M.MIN_WIDTH, col.min_width or 0)
+					col.content_width =
+						math.ceil(math.clamp(math.max(content, header), floor, math.max(M.MAX_AUTO_WIDTH, floor)))
+				end
+			end
 		end
 	end
 	-- Footer: the panel-wide reducer (options.footer) or per-field reducers.
@@ -1126,12 +1258,11 @@ function M.view(panel: any, frames: { Frame }, env: Env, opts: Common.Options): 
 	local columns: { Grid.Column } = table.create(#t.columns)
 	-- Grafana 13's TableNG sizes columns by the server's OpenFeature flag
 	-- table.autoColumnWidths (useColWidths): on, computeContentAwareColWidths
-	-- (tgp-fit: every auto column as wide as its content, a gauge column the
-	-- graphical default of 150px, growing into the leftover width when no
-	-- column has a fixed width, tgp-grow); off (the default, and every
-	-- Grafana before 13), computeColWidths (tgp-even: the auto columns share
-	-- the width left by the custom.width ones, each at least custom.minWidth,
-	-- else 150px, their text cut short).
+	-- (tgp-fit: every auto column its content width, tgp-aw-N, growing into
+	-- the leftover width when no column has a fixed width, tgp-grow); off
+	-- (the default, and every Grafana before 13), computeColWidths (tgp-even:
+	-- the auto columns share the width left by the custom.width ones, each at
+	-- least custom.minWidth, else 150px, their text cut short).
 	local aware = opts.features ~= nil and (opts.features :: { [string]: boolean })["table.autoColumnWidths"] == true
 	local grow = true
 	for i, c in t.columns do
@@ -1139,8 +1270,13 @@ function M.view(panel: any, frames: { Frame }, env: Env, opts: Common.Options): 
 			grow = false
 		end
 		local classes: { string } = {}
+		local content = if aware then c.content_width else nil
 		if c.width then
-			table.insert(classes, "tgp-cw-" .. math.clamp(math.floor(c.width / 10 + 0.5), 5, M.MAX_WIDTH_CLASS))
+			local n = math.clamp(math.floor(c.width / 10 + 0.5), 5, M.MAX_WIDTH_CLASS)
+			table.insert(classes, "tgp-cw-" .. n .. " tgp-wfix")
+		elseif content and content <= M.MAX_AUTO_WIDTH then
+			local step = M.AUTO_STEP
+			table.insert(classes, "tgp-aw-" .. math.max(math.floor(content / step + 0.5) * step, M.MIN_WIDTH))
 		elseif c.min_width or not aware then
 			local floor = c.min_width or M.DEFAULT_WIDTH
 			table.insert(classes, "tgp-cmin-" .. math.clamp(math.floor(floor / 10 + 0.5), 5, M.MAX_WIDTH_CLASS))

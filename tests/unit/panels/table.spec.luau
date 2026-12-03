@@ -462,16 +462,17 @@ describe("table cell options", function()
 
 	-- TableNG sizes columns by the server's table.autoColumnWidths flag
 	-- (useColWidths). On (Grafana Cloud), computeContentAwareColWidths: every
-	-- column to its content, a table wider than the panel scrolls (panels.css
-	-- tgp-fit: max-content tracks); the incident list (custom.width 300 Title,
-	-- 170 dates, dev dashboard tern-v08-pietable panel 2) squeezed its auto
-	-- columns to 'Resol...' and 'Criti...' instead, and its gauge columns took
-	-- 228px where Grafana gives the graphical default (150px, panels.css).
-	-- Only a table without a custom.width column (panel 3) grows its columns
-	-- into the leftover width (tgp-grow): a stretched fixed track would leave
-	-- a gap beside its cells. Off (Grafana's default), computeColWidths: the
-	-- auto columns share the width at least 150px or custom.minWidth (the
-	-- Labels column's 300) each (tgp-even).
+	-- auto column to its content width (tgp-aw-N), a table wider than the
+	-- panel scrolls (panels.css tgp-fit: max-content tracks); the incident list
+	-- (custom.width 300 Title, 170 dates, dev dashboard tern-v08-pietable panel
+	-- 2) squeezed its auto columns to 'Resol...' and 'Criti...' instead, and
+	-- its gauge columns took 228px where Grafana gives the graphical default
+	-- (150px) or the header ("Time to discovery" and its sort icon: 179px).
+	-- custom.minWidth floors a column (Labels: 300). Only a table without a
+	-- custom.width column (panel 3) grows its columns into the leftover width
+	-- (tgp-grow): a stretched fixed track would leave a gap beside its cells.
+	-- Off (Grafana's default), computeColWidths: the auto columns share the
+	-- width at least 150px or custom.minWidth each (tgp-even).
 	describe("column widths", function()
 		local panels: { [number]: any } = {}
 		for _, p in S.decode("grafana/13.3.1/dashboard_tern_v08_pietable.json").dashboard.panels do
@@ -497,18 +498,49 @@ describe("table cell options", function()
 		it("sizes columns to content and grows them only without a fixed width with the flag on", function()
 			local list = view(2, true)
 			expect(wrapper(list)).toBe("tgp-table tgp-fit")
-			expect(headClass(list, "Title")).toBe("tg-h tgp-cw-30")
-			expect(headClass(list, "Start date")).toBe("tg-h tgp-cw-17")
-			expect(headClass(list, "Status")).toBe("tg-h")
-			expect(headClass(list, "Time to discovery")).toBe("tg-h")
-			expect(headClass(list, "Labels")).toBe("tg-h tgp-cmin-30")
+			expect(headClass(list, "Title")).toBe("tg-h tgp-cw-30 tgp-wfix")
+			expect(headClass(list, "Start date")).toBe("tg-h tgp-cw-17 tgp-wfix")
+			expect(headClass(list, "Status")).toBe("tg-h tgp-aw-104")
+			expect(headClass(list, "Time to discovery")).toBe("tg-h tgp-aw-180")
+			expect(headClass(list, "Labels")).toBe("tg-h tgp-aw-300")
 			expect(wrapper(view(3, true))).toBe("tgp-table tgp-fit tgp-grow")
+		end)
+
+		-- Grafana 13's render of public dashboard 11074's Server Resource
+		-- Overview (dev stack, 1248px): a column is its longest value's
+		-- length times Inter's average advance, plus chrome and slack for
+		-- strings and times, or its header with the sort icon. Measured
+		-- columns: Time 159, domainname 123, env 60, job 57, machine 94,
+		-- Hostname 108, release 138, sysname 97. Sized to the real text
+		-- instead, Tern fit the whole version column Grafana cuts.
+		it("estimates content widths as TableNG does", function()
+			local function width(head: string, value: string, fieldType: string): number
+				local content = Table.cellWidth("auto", fieldType, { value }) :: number
+				return math.max(content, Table.headerWidth(head, {}, false), Table.MIN_WIDTH)
+			end
+			local function near(got: number, want: number)
+				expect(math.abs(got - want) <= 2).toBe(true)
+			end
+			near(width("Time", "2026-12-03 04:18:36", "time"), 159)
+			near(width("domainname", "(none)", "string"), 123)
+			near(width("env", "dev", "string"), 60)
+			near(width("job", "node", "string"), 57)
+			near(width("machine", "aarch64", "string"), 94)
+			near(width("Hostname", "4a88fb7fd26c", "string"), 108)
+			near(width("release", "6.12.76-linuxkit", "string"), 138)
+			near(width("sysname", "Linux", "string"), 97)
+		end)
+
+		it("samples at most `size` rows, first and last included", function()
+			expect(Table.sampleIndices(5, 20)).toEqual({ 1, 2, 3, 4, 5 })
+			expect(Table.sampleIndices(9, 3)).toEqual({ 1, 5, 9 })
+			expect(Table.sampleIndices(1, 20)).toEqual({ 1 })
 		end)
 
 		it("shares the width with a 150px floor per auto column with the flag off", function()
 			local list = view(2, false)
 			expect(wrapper(list)).toBe("tgp-table tgp-even")
-			expect(headClass(list, "Title")).toBe("tg-h tgp-cw-30")
+			expect(headClass(list, "Title")).toBe("tg-h tgp-cw-30 tgp-wfix")
 			expect(headClass(list, "Status")).toBe("tg-h tgp-cmin-15")
 			expect(headClass(list, "Time to discovery")).toBe("tg-h tgp-cmin-15")
 			expect(headClass(list, "Labels")).toBe("tg-h tgp-cmin-30")
