@@ -973,15 +973,15 @@ function M.build(panel: any, frames: { Frame }, env: Env, opts: Common.Options):
 				local values = item.field.values
 				local content: number
 				if kinds[c] == "pill" then
-					local runs: { { string } } = {}
+					local cellPills: { { string } } = {}
 					for _, i in M.sampleIndices(#values, sample) do
 						local pills: { string } = {}
 						for _, v in inferPills(env, values[i]) do
 							table.insert(pills, FieldConfig.joined(FieldConfig.display(item, v, disp)))
 						end
-						table.insert(runs, pills)
+						table.insert(cellPills, pills)
 					end
-					content = M.pillWidth(runs)
+					content = M.pillWidth(cellPills)
 				else
 					local texts: { string } = {}
 					for _, i in M.sampleIndices(#values, sample) do
