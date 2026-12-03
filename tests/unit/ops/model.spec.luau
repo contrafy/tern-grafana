@@ -17,12 +17,20 @@ local describe, it, expect = t.describe, t.it, t.expect
 local PROM = { "2.53.5", "3.15.0" }
 
 local SOURCES: { string } = {}
+-- The Prometheus version behind each source: Grafana's prom3 datasource proxies the
+-- Prometheus 3 the stack ran when that Grafana was recorded.
+local SERVED: { [string]: string } = {}
 for _, v in PROM do
-	table.insert(SOURCES, "prometheus/" .. v .. "/%s.json")
+	local src = "prometheus/" .. v .. "/%s.json"
+	table.insert(SOURCES, src)
+	SERVED[src] = v
 end
-for _, v in { "11.6.16", "12.4.12", "13.3.1" } do
-	table.insert(SOURCES, "grafana/" .. v .. "/ds_proxy_prom_%s.json")
+for v, prom in { ["11.6.16"] = "3.15.0", ["12.4.16"] = "3.16.0", ["13.3.2"] = "3.16.0" } :: { [string]: string } do
+	local src = "grafana/" .. v .. "/ds_proxy_prom_%s.json"
+	table.insert(SOURCES, src)
+	SERVED[src] = prom
 end
+table.sort(SOURCES)
 
 local env = table.clone(S.env)
 env.now_ms = 1791577900000
@@ -148,9 +156,9 @@ end)
 
 describe("info", function()
 	it("reads build and runtime info of both versions", function()
-		for i, src in SOURCES do
+		for _, src in SOURCES do
 			local b = Info.build(data(string.format(src, "buildinfo")), env)
-			expect(b.version).toBe(if i == 1 then "2.53.5" else "3.15.0")
+			expect(b.version).toBe(SERVED[src])
 			expect(#(b.revision or "")).toBe(40)
 			local r = Info.runtime(data(string.format(src, "runtimeinfo")), env)
 			expect(r.reload_ok).toBe(true)

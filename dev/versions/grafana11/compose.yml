@@ -1,0 +1,5 @@
+# The grafana11 service's image (the Grafana 11.6 target), alone in its directory so dependabot
+# (.github/dependabot.yml) offers it 11.6.x patches only. dev/compose.yml extends this service.
+services:
+  grafana11:
+    image: grafana/grafana:11.6.16@sha256:d67af92050b8d93b393dc741864752a69c9da1ffa39c1bb9af49ad5d9e47d2c3

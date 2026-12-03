@@ -33,7 +33,7 @@ local function search(count: number): string
 end
 
 local function grafana(name: string): string
-	return S.grafana("12.4.12", name)
+	return S.grafana("12.4.16", name)
 end
 
 local function bodyFor(e: any, searchBody: string): string?

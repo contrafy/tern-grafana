@@ -69,8 +69,8 @@ end)
 describe("rules normalization", function()
 	local versions = {
 		{ grafana = "11.6.16", prometheus = "2.53.5" },
-		{ grafana = "12.4.12", prometheus = "3.15.0" },
-		{ grafana = "13.3.1", prometheus = "3.15.0" },
+		{ grafana = "12.4.16", prometheus = "3.15.0" },
+		{ grafana = "13.3.2", prometheus = "3.15.0" },
 	}
 	for _, v in versions do
 		it(string.format("Grafana %s and Prometheus %s read the same way", v.grafana, v.prometheus), function()
@@ -102,7 +102,7 @@ describe("rules normalization", function()
 	it("names the datasources a Grafana 12 rule queries (Grafana 11 does not say)", function()
 		local plan = assert(Rules.plan(CFG, "lab"))
 		local g12 = byName(Rules.combine(env, plan, {
-			grafana = ok("grafana/12.4.12/alerting_prom_rules.json"),
+			grafana = ok("grafana/12.4.16/alerting_prom_rules.json"),
 			prometheus = ok("prometheus/3.15.0/rules.json"),
 		}).rules)
 		expect(g12.TernGrafanaAlwaysFiring.datasource_uids).toEqual({ "prom3" })
@@ -119,8 +119,8 @@ describe("rules normalization", function()
 	it("reads Prometheus rules through Grafana's datasource API", function()
 		local plan = assert(Rules.plan(CFG, "viaG"))
 		local result = Rules.combine(env, plan, {
-			grafana = ok("grafana/12.4.12/alerting_prom_rules.json"),
-			prometheus = ok("grafana/12.4.12/alerting_ds_prom_rules.json"),
+			grafana = ok("grafana/12.4.16/alerting_prom_rules.json"),
+			prometheus = ok("grafana/12.4.16/alerting_ds_prom_rules.json"),
 		})
 		local r = byName(result.rules)
 		expect(r.TernAlwaysFiring.source).toBe("prometheus")
@@ -168,9 +168,9 @@ end
 
 describe("rules view", function()
 	local BODIES = {
-		am = ok("grafana/12.4.12/alerting_am_alerts.json"),
-		rules = ok("grafana/12.4.12/alerting_prom_alerts.json"),
-		grafana = ok("grafana/12.4.12/alerting_prom_rules.json"),
+		am = ok("grafana/12.4.16/alerting_am_alerts.json"),
+		rules = ok("grafana/12.4.16/alerting_prom_alerts.json"),
+		grafana = ok("grafana/12.4.16/alerting_prom_rules.json"),
 		prometheus = ok("prometheus/3.15.0/rules.json"),
 	}
 

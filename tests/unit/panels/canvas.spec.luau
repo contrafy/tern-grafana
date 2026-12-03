@@ -78,7 +78,7 @@ describe("canvas placement", function()
 	end)
 
 	it("keeps unsupported element types on the ladder", function()
-		local panel = S.clone(allPanels("12.4.12", 34))
+		local panel = S.clone(allPanels("12.4.16", 34))
 		panel.options.root.elements[1].type = "icon"
 		local ok, why = Canvas.supports(panel, env)
 		expect(ok).toBe(false)

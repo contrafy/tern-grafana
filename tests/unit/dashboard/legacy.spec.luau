@@ -94,7 +94,7 @@ for _, version in S.VERSIONS do
 	end)
 end
 
-for _, version in { "12.4.12", "13.3.1" } do
+for _, version in { "12.4.16", "13.3.2" } do
 	describe("legacy dashboard tern-legacy against Grafana " .. version .. "'s migration", function()
 		local env = S.env()
 		local raw = S.doc(S.grafana(version, "dashboard_tern_legacy.json")).dashboard

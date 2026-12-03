@@ -23,9 +23,11 @@ x-grafana-env: &grafana-env
   GF_UNIFIED_ALERTING_ENABLED: "true"
   GF_UNIFIED_ALERTING_MIN_INTERVAL: 10s
 
+# Each Grafana's image lives in dev/versions/<service>/compose.yml (extended below): dependabot keys
+# updates on the image name, so one directory per Grafana line keeps 11.6, 12.4 and 13.3 apart.
 services:
   grafana12:
-    image: grafana/grafana:12.4.12
+    extends: {file: versions/grafana12/compose.yml, service: grafana12}
     depends_on: [renderer]
     ports: ["127.0.0.1:3000:3000"]
     environment:
@@ -48,7 +50,7 @@ services:
 
   # Deliberately without an image renderer, so the "no renderer" ladder step is capturable.
   grafana11:
-    image: grafana/grafana:11.6.16
+    extends: {file: versions/grafana11/compose.yml, service: grafana11}
     ports: ["127.0.0.1:3011:3000"]
     environment:
       <<: *grafana-env
@@ -61,7 +63,7 @@ services:
 
   # Shares the image renderer with grafana12, so the render ladder step is capturable on 13 too.
   grafana13:
-    image: grafana/grafana:13.3.1@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
+    extends: {file: versions/grafana13/compose.yml, service: grafana13}
     depends_on: [renderer]
     ports: ["127.0.0.1:3013:3000"]
     environment:
@@ -112,7 +114,7 @@ services:
     healthcheck: *prom-health
 
   alertmanager:
-    image: quay.io/prometheus/alertmanager:v0.34.1
+    image: quay.io/prometheus/alertmanager:v0.35.1@sha256:03d4e362b9948eee910802ddac55f9175b320862a2de1fdef5206c3213875a09
     ports: ["127.0.0.1:9093:9093"]
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml

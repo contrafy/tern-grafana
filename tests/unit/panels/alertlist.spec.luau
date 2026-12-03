@@ -15,12 +15,12 @@ local Scheme = require("../../../plugin/lib/links/scheme")
 local Queries = require("../../../plugin/lib/dashboard/queries")
 local describe, it, expect = t.describe, t.it, t.expect
 
--- 6m 12s after the firing rules' activeAt (2026-10-12T22:13:30Z; Grafana 13's
--- fresh stack: 2026-11-11T16:21:10Z).
+-- 6m 12s after the firing rules' activeAt (Grafana 11: 2026-10-12T22:13:30Z;
+-- 12.4.16 and 13.3.2: 2026-12-03T21:19:20Z and 21:19:30Z).
 local NOW = {
 	["11.6.16"] = 1791843582000,
-	["12.4.12"] = 1791843582000,
-	["13.3.1"] = 1794414442000,
+	["12.4.16"] = 1796333132000,
+	["13.3.2"] = 1796333142000,
 }
 
 local function env(version: string): any

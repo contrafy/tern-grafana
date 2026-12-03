@@ -75,7 +75,7 @@ local TRACE_CONFIG = assert(
 )
 
 local DASHBOARD_LINK = "tern-grafana://dashboard?context=lab&uid=tern-panels"
-local GRAFANA = "12.4.12"
+local GRAFANA = "12.4.16"
 
 local function dashboardLoading(e: any): any
 	local tag = e.tag

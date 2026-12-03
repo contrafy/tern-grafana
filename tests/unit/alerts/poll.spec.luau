@@ -43,7 +43,7 @@ describe("poll", function()
 		jobs[1].responses.am = ok("alertmanager/0.34.1/alerts.json")
 		expect(Poll.complete(jobs[2])).toBe(false)
 		jobs[2].responses.am = { status = 502, headers = {}, body = "bad gateway", timed_out = false }
-		jobs[2].responses.rules = ok("grafana/12.4.12/alerting_prom_alerts.json")
+		jobs[2].responses.rules = ok("grafana/12.4.16/alerting_prom_alerts.json")
 		expect(Poll.complete(jobs[2])).toBe(true)
 		expect(Poll.complete(jobs[3])).toBe(true)
 		local payload = Poll.payload(env, jobs, json.decode(json.encode(prev)), poll_s)

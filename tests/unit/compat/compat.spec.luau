@@ -11,6 +11,7 @@ local CompatConfig = require("../../../plugin/lib/compat/config")
 local CompatState = require("../../../plugin/lib/compat/state")
 local CompatView = require("../../../plugin/lib/compat/view")
 local DashState = require("../../../plugin/lib/dashboard/state")
+local Fixtures = require("../../lib/fixtures")
 local Model = require("../../../plugin/lib/dashboard/model")
 local Route = require("../../../plugin/lib/config/route")
 local S = require("../dashboard/support")
@@ -217,7 +218,7 @@ local SYNTH = {
 
 describe("compat summary", function()
 	local env = S.env()
-	local settings = settingsFor("12.4.12", "frontend_settings.json")
+	local settings = settingsFor("12.4.16", "frontend_settings.json")
 	local results: { Analyze.DashResult } = {}
 	for _, uid in { "a", "b" } do
 		local d = assert(Model.parseResponse(S.body(200, SYNTH[uid]), env))
@@ -305,7 +306,7 @@ local function hits(n: number): string
 	return json.encode(list)
 end
 
-local VERSION = "12.4.12"
+local VERSION = "12.4.16"
 
 describe("compat block", function()
 	it("reads settings and the first search page, then the found dashboards and each library once", function()
@@ -325,15 +326,20 @@ describe("compat block", function()
 		-- Nothing loads before the datasource catalog is known.
 		expect(pendingTags(h, "c/1/d/")).toEqual({})
 		answer(h, "c/1/fs", S.response(S.grafana(VERSION, "frontend_settings.json")))
-		expect(pendingTags(h, "c/1/d/")).toEqual({ "c/1/d/1", "c/1/d/2", "c/1/d/3" })
-		for i, uid in { "tern-observability", "tern-panels", "tern-variables" } do
-			answer(h, "c/1/d/" .. i, S.response(dashFixture(VERSION, uid)))
+		-- Every recorded dashboard, CONCURRENCY at a time in search order.
+		local found = json.decode(Fixtures.read(S.grafana(VERSION, "search.json")))
+		expect(#found > CompatState.CONCURRENCY).toBe(true)
+		expect(pendingTags(h, "c/1/d/")).toEqual({ "c/1/d/1", "c/1/d/2", "c/1/d/3", "c/1/d/4" })
+		for i, hit in found do
+			answer(h, "c/1/d/" .. i, S.response(dashFixture(VERSION, hit.uid)))
+			expect(#pendingTags(h, "c/1/d/") <= CompatState.CONCURRENCY).toBe(true)
 		end
+		-- tern-panels' library panel, asked for once.
 		expect(pendingTags(h, "c/1/l/")).toEqual({ "c/1/l/tern-lib-up" })
 		expect(h.s.phase).toBe("scanning")
 		answer(h, "c/1/l/tern-lib-up", S.response(S.grafana(VERSION, "library_element.json")))
 		expect(h.s.phase).toBe("done")
-		expect(#CompatState.ordered(h.s)).toBe(3)
+		expect(#CompatState.ordered(h.s)).toBe(#found)
 		expect(CompatState.title(h.s)).toBe("Compatibility: lab")
 	end)
 

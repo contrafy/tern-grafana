@@ -40,13 +40,14 @@ local function count(s: string, needle: string): number
 end
 
 -- Panel 25's capture per version: how many samples at least, how many
--- columns lie off the plot, and the down job's column text. 11/12: 31
--- samples over the hour, the first before the panel range and the second
--- straddling its start, columns 26 px wide, so "dow" (13.3.1 alike).
+-- columns lie off the plot, and the down job's column text. 31 samples over
+-- the hour, columns 26 px wide, so "dow". On 11 the first lies before the
+-- panel range and the second straddles its start; on 12.4.16 and 13.3.2 the
+-- straddling column still fits "up" but only "do" (`edge`).
 local STATUS = {
 	["11.6.16"] = { min_samples = 21, off_plot = 2, cut = "dow" },
-	["12.4.12"] = { min_samples = 21, off_plot = 2, cut = "dow" },
-	["13.3.1"] = { min_samples = 21, off_plot = 2, cut = "dow" },
+	["12.4.16"] = { min_samples = 21, off_plot = 2, cut = "dow", edge = "do" },
+	["13.3.2"] = { min_samples = 21, off_plot = 2, cut = "dow", edge = "do" },
 }
 
 for _, version in S.VERSIONS do
@@ -60,17 +61,41 @@ for _, version in S.VERSIONS do
 		end)
 
 		-- mergeValues with thresholds color mode: values become threshold
-		-- steps, so the always-1 jobs are one "1+" box and the down job one
-		-- "< 1" box, as in Grafana's render; value mappings do not apply.
+		-- steps, so each run of equal steps is one box: an always-1 job is one
+		-- "1+" box, the down job one "< 1" box, as in Grafana's render; value
+		-- mappings do not apply. A job whose container restarted during the
+		-- capture dips below 1 for one scrape, which splits its lane.
 		it("merges equal threshold steps into one labeled box per lane", function()
 			local time = range(version, 24)
-			local node, assets = StateTimeline.view(allPanels(version, 24), S.frames(version, "all_panels_24"), env, {
+			local frames = S.frames(version, "all_panels_24")
+			local runs = { up = 0, below = 0 }
+			for _, f in frames do
+				local prev: string? = nil
+				for _, v in f.fields[2].values do
+					if type(v) == "number" then
+						local step = if v >= 1 then "up" else "below"
+						if step ~= prev then
+							runs[step] += 1
+							prev = step
+						end
+					end
+				end
+			end
+			local node, assets = StateTimeline.view(allPanels(version, 24), frames, env, {
 				key = "st",
 				size = { w = 1000, h = 440 },
 				time = time,
 			})
 			local svg = (assets :: any).st.bytes
-			expect(count(svg, ">1+</text>")).toBe(5)
+			expect(runs.up >= 5).toBe(true)
+			expect(count(svg, ">1+</text>")).toBe(runs.up)
+			-- Boxes of one color share a path, one closed rectangle each.
+			local below = 0
+			for d in string.gmatch(svg, 'class="tgp%-fx tgp%-error tg%-bar"[^>]* d="([^"]*)"') do
+				below += count(d, "z")
+			end
+			expect(below).toBe(runs.below)
+			-- Only the down job's box is wide enough for its label; a one-scrape dip is not.
 			expect(count(svg, ">&lt; 1</text>")).toBe(1)
 			expect((string.find(svg, ">up<", 1, true))).toBeNil()
 			expect(string.find(svg, 'class="tgp-fx tgp-success tg-bar" fill-opacity="0.70"', 1, true) ~= nil).toBe(true)
@@ -113,7 +138,9 @@ for _, version in S.VERSIONS do
 			if s.cut == "down" then
 				expect(downs).toBe(ups // 5)
 			else
-				expect(count(svg, ">" .. s.cut .. "</text>")).toBe(ups // 5)
+				local edge = if s.edge then count(svg, ">" .. s.edge .. "</text>") else 0
+				expect(edge).toBe(if s.edge then 1 else 0)
+				expect(count(svg, ">" .. s.cut .. "</text>") + edge).toBe(ups // 5)
 				expect(downs).toBe(0)
 			end
 			-- lineWidth 1: outlines at full color.

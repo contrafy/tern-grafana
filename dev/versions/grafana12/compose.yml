@@ -1,0 +1,5 @@
+# The grafana12 service's image (the Grafana 12.4 target), alone in its directory so dependabot
+# (.github/dependabot.yml) offers it 12.4.x patches only. dev/compose.yml extends this service.
+services:
+  grafana12:
+    image: grafana/grafana:12.4.16@sha256:982fa6bf18cc38280a30bf08c3b673486067d4805b25a9d4756688a689a993c7

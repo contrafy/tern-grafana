@@ -13,7 +13,7 @@ local S = require("../../unit/dashboard/support")
 local Synth = require("../lib/synth")
 local json = require("../../lib/json")
 
-local VERSION = "12.4.12"
+local VERSION = "12.4.16"
 local SERIES, POINTS = 10, 1000
 local FROM, TO = 1791577008000, 1791577908000
 

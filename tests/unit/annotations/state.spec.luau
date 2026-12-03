@@ -90,7 +90,7 @@ local function created(): any
 	return {
 		status = 200,
 		headers = {},
-		body = Fixtures.read("grafana/12.4.12/annotation_create.json"),
+		body = Fixtures.read("grafana/12.4.16/annotation_create.json"),
 		timed_out = false,
 	}
 end
@@ -193,7 +193,7 @@ describe("annotations approve block", function()
 		expect(#kinds(effects, "kv_set")).toBe(0)
 		local _, done = State.update(s, { kind = "http_done", tag = http[1].tag, response = created() }, env)
 		expect(s.phase).toBe("posted")
-		expect(s.posted_id).toBe(9)
+		expect(s.posted_id).toBe(10)
 		expect(kinds(done, "annotate_forget")[1].id).toBe("abc123")
 	end)
 

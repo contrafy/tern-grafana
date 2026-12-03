@@ -196,4 +196,7 @@ fi
 
 printf '\n%s' "$results"
 echo "e2e: $passed passed in $(($(date +%s) - start))s${failed:+; FAILED:$failed}"
-[ -z "$failed" ]
+# An explicit exit: macOS's /bin/sh (bash 3.2) skips the EXIT trap when this
+# script runs off its end, which left the sandbox window and daemon running.
+[ -z "$failed" ] || exit 1
+exit 0

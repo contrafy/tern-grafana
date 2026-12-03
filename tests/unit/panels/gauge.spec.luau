@@ -27,8 +27,8 @@ end
 
 -- Instance order of each prom_instant capture: the first gauge reading 1
 -- (up) and the `down` target.
-local UP = { ["11.6.16"] = 1, ["12.4.12"] = 1, ["13.3.1"] = 2 }
-local DOWN = { ["11.6.16"] = 3, ["12.4.12"] = 3, ["13.3.1"] = 1 }
+local UP = { ["11.6.16"] = 1, ["12.4.16"] = 1, ["13.3.2"] = 1 }
+local DOWN = { ["11.6.16"] = 3, ["12.4.16"] = 5, ["13.3.2"] = 5 }
 
 for _, version in S.VERSIONS do
 	describe("gauge on tern-panels, Grafana " .. version, function()

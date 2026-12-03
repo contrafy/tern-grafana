@@ -65,7 +65,7 @@ describe("create", function()
 		{ context = "am", fixture = "alertmanager/0.34.1/silence_create.request.json", name = "TernAlwaysFiring" },
 		{
 			context = "graf",
-			fixture = "grafana/12.4.12/alerting_am_silence_create.request.json",
+			fixture = "grafana/12.4.16/alerting_am_silence_create.request.json",
 			name = "TernGrafanaAlwaysFiring",
 		},
 		{
@@ -100,14 +100,14 @@ describe("create", function()
 		expect(Api.parseCreated(env, Fixtures.read("alertmanager/0.34.1/silence_create.json"))).toBe(
 			"892a1c9d-e05b-4e32-8dad-b5b3860bc8c3"
 		)
-		expect(Api.parseCreated(env, Fixtures.read("grafana/12.4.12/alerting_am_silence_create.json"))).toBe(
-			"8f0c1a3e-04ac-4019-8be3-c80a6fba7640"
+		expect(Api.parseCreated(env, Fixtures.read("grafana/12.4.16/alerting_am_silence_create.json"))).toBe(
+			"58b814f4-0b8e-4ae6-8e36-9077924fd3e6"
 		)
 		expect(Api.parseCreated(env, Fixtures.read("grafana/11.6.16/alerting_am_silence_create.json"))).toBe(
 			"055ee28b-5294-4101-957d-8d742de35e7c"
 		)
-		expect(Api.parseCreated(env, Fixtures.read("grafana/13.3.1/alerting_am_silence_create.json"))).toBe(
-			"16769a0b-0637-4b5f-8fbb-a2f4dda01899"
+		expect(Api.parseCreated(env, Fixtures.read("grafana/13.3.2/alerting_am_silence_create.json"))).toBe(
+			"b66a1b4e-fcc8-4e66-905f-8bbb18888313"
 		)
 		expect(Api.parseCreated(env, "")).toBeNil()
 	end)
@@ -133,10 +133,10 @@ describe("list", function()
 		end
 	end)
 
-	-- The 11 and 12 stacks kept the expired silences of two earlier capture
-	-- runs; Grafana 13's was fresh.
-	local SILENCES = { ["11.6.16"] = 3, ["12.4.12"] = 3, ["13.3.1"] = 1 }
-	for _, v in { "11.6.16", "12.4.12", "13.3.1" } do
+	-- The 11 stack kept the expired silences of two earlier capture runs; the
+	-- 12.4.16 and 13.3.2 stacks were fresh.
+	local SILENCES = { ["11.6.16"] = 3, ["12.4.16"] = 1, ["13.3.2"] = 1 }
+	for _, v in { "11.6.16", "12.4.16", "13.3.2" } do
 		it(v .. ": reads Grafana's silences the same way", function()
 			local list =
 				assert(Api.parseList(env, Fixtures.read("grafana/" .. v .. "/alerting_am_silences_active.json")))

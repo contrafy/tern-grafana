@@ -169,7 +169,7 @@ for _, version in S.VERSIONS do
 
 		-- Panel 10: 8 segments on 0..100 with neutral 50. RadialBarSegmented
 		-- fills a segment only when its start lies between the value and the
-		-- neutral point (start inclusive, end exclusive): 13.3.1's recorded
+		-- neutral point (start inclusive, end exclusive): 13.3.2's recorded
 		-- 12% fills the segments starting at 12.5, 25 and 37.5, 12.4's 21%
 		-- two; a value of 46 leaves none to fill and 31 one (as on Grafana
 		-- 13's live render).
@@ -468,9 +468,9 @@ end
 -- reducer's point.
 describe("tern-all-panels on Grafana 12.3", function()
 	it("draws the radial gauge's sparkline without the reduced sample's point", function()
-		local h = start("12.4.12", nil, "12.3.5")
+		local h = start("12.4.16", nil, "12.3.5")
 		expect(h.s.settings.version).toBe("12.3.5")
-		local g = Gauge.specs(panelJson(h, 10), PS.frames("12.4.12", "all_panels_10"), h.env, {
+		local g = Gauge.specs(panelJson(h, 10), PS.frames("12.4.16", "all_panels_10"), h.env, {
 			key = "k",
 			features = { newGauge = true },
 			grafana_version = h.s.settings.version,

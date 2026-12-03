@@ -80,9 +80,9 @@ end)
 describe("node graph options", function()
 	-- options.nodes.arcs colors the arc fields (applyOptionsToFrames).
 	it("draws arc sections in the configured colors", function()
-		local panel = S.clone(allPanels("12.4.12", 28))
+		local panel = S.clone(allPanels("12.4.16", 28))
 		panel.options.nodes.arcs = { { field = "arc__ok", color = "green" }, { field = "arc__errors", color = "red" } }
-		local g = NodeGraph.graph(panel, S.frames("12.4.12", "all_panels_28"), env)
+		local g = NodeGraph.graph(panel, S.frames("12.4.16", "all_panels_28"), env)
 		assert(g, "graph")
 		expect(#g.nodes[1].arcs).toBe(2)
 		expect(g.nodes[1].arcs[1].color).toBe("#73BF69")
@@ -92,12 +92,12 @@ describe("node graph options", function()
 	-- Without a nodes frame, nodes come from the edges' ends.
 	it("builds nodes from edges alone", function()
 		local edges = {}
-		for _, f in S.frames("12.4.12", "all_panels_28") do
+		for _, f in S.frames("12.4.16", "all_panels_28") do
 			if f.refId == "edges" then
 				table.insert(edges, f)
 			end
 		end
-		local g = NodeGraph.graph(allPanels("12.4.12", 28), edges, env)
+		local g = NodeGraph.graph(allPanels("12.4.16", 28), edges, env)
 		assert(g, "graph")
 		expect(#g.nodes).toBe(4)
 		expect(g.nodes[1].title).toBe("frontend")

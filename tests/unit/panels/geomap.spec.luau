@@ -59,7 +59,7 @@ end)
 describe("geomap view", function()
 	-- The "zero" view centers 0,0; the world spans at least the panel.
 	it("places Frankfurt east of the center and north of the equator", function()
-		local panel = allPanels("12.4.12", 33)
+		local panel = allPanels("12.4.16", 33)
 		local lon, lat, world = Geomap.viewOf(panel, env, {}, 1000, 460)
 		expect(lon).toBe(0)
 		expect(lat).toBe(0)
@@ -70,7 +70,7 @@ describe("geomap view", function()
 	end)
 
 	it("fits the view to the markers", function()
-		local panel = S.clone(allPanels("12.4.12", 33))
+		local panel = S.clone(allPanels("12.4.16", 33))
 		panel.options.view = { id = "fit", padding = 5 }
 		local ms = {
 			{ lon = 0, lat = 0, radius = 1, color = "#000000", opacity = 1 },
@@ -88,7 +88,7 @@ describe("geomap view", function()
 	end)
 
 	it("keeps other layer types on the ladder", function()
-		local panel = S.clone(allPanels("12.4.12", 33))
+		local panel = S.clone(allPanels("12.4.16", 33))
 		panel.options.layers[1].type = "heatmap"
 		local ok, why = Geomap.supports(panel, env)
 		expect(ok).toBe(false)

@@ -1,0 +1,1 @@
+{"queries":[{"refId":"A","datasource":{"type":"tempo","uid":"tempo"},"queryType":"traceId","query":"f9311ff3372000b43eb1a2cf8801b6b"}],"from":"now-15m","to":"now"}

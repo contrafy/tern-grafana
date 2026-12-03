@@ -54,9 +54,9 @@ local function directRoute(): Route.Route
 end
 
 -- `up` of the first series in each instant capture: Prometheus answers a
--- vector in no fixed order, and Grafana 13's capture led with the down target.
-local FIRST_UP = { ["11.6.16"] = "1", ["12.4.12"] = "1", ["13.3.1"] = "0" }
-local MAJOR = { ["11.6.16"] = 11, ["12.4.12"] = 12, ["13.3.1"] = 13 }
+-- vector in no fixed order (each capture so far led with an up target).
+local FIRST_UP = { ["11.6.16"] = "1", ["12.4.16"] = "1", ["13.3.2"] = "1" }
+local MAJOR = { ["11.6.16"] = 11, ["12.4.16"] = 12, ["13.3.2"] = 13 }
 
 for _, version in S.VERSIONS do
 	local env = S.env()

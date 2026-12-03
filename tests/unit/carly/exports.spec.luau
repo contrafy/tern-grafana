@@ -149,7 +149,7 @@ describe("promql", function()
 	it("runs an instant query when no range is given, through Grafana for a datasource context", function()
 		local p = plan("promql", { "up", nil, "graf" })
 		expect(p.fetches[1].request.path).toBe("/api/ds/query")
-		local out = assert(finish(p, ok("grafana/12.4.12/ds_query_prom_instant.json")))
+		local out = assert(finish(p, ok("grafana/12.4.16/ds_query_prom_instant.json")))
 		expect(out.kind).toBe("instant")
 		expect(out.step).toBeNil()
 		expect(#out.series > 0).toBe(true)
@@ -262,18 +262,18 @@ end)
 describe("find_dashboard", function()
 	it("answers native links and Grafana pages for each hit", function()
 		local p = plan("find_dashboard", { "tern", "graf" })
-		local out = assert(finish(p, ok("grafana/12.4.12/search.json")))
+		local out = assert(finish(p, ok("grafana/12.4.16/search.json")))
 		expect(#out.dashboards > 0).toBe(true)
 		local d = out.dashboards[1]
 		expect(d.link).toBe("tern-grafana://dashboard?context=graf&uid=" .. d.uid)
 		expect(string.sub(d.url, 1, #"http://g:3000/sub/d/")).toBe("http://g:3000/sub/d/")
-		assertNoSecrets(plan("find_dashboard", { "tern" }).finish({ q = ok("grafana/12.4.12/search.json") }, env))
+		assertNoSecrets(plan("find_dashboard", { "tern" }).finish({ q = ok("grafana/12.4.16/search.json") }, env))
 	end)
 
 	-- Grafana sends `"tags": []` for most dashboards; Carly's signature says
 	-- `tags: {string}`, so an empty list must not encode as an object.
 	it("answers an untagged dashboard's tags as an empty JSON array", function()
-		local body = string.gsub(Fixtures.read("grafana/12.4.12/search.json"), '"tags":%[[^%]]*%]', '"tags":[]')
+		local body = string.gsub(Fixtures.read("grafana/12.4.16/search.json"), '"tags":%[[^%]]*%]', '"tags":[]')
 		local out = assert(finish(plan("find_dashboard", { "tern", "graf" }), {
 			status = 200,
 			headers = {},

@@ -198,7 +198,7 @@ for _, c in CASES do
 end
 
 describe("Zabbix Alias functions", function()
-	local c = Z.case("12.4.12", "70")
+	local c = Z.case("12.4.16", "70")
 	local p = panel(c, 3)
 
 	it("setAlias names the series from its __zbx_* scoped variables", function()
@@ -248,7 +248,7 @@ describe("Zabbix Alias functions", function()
 end)
 
 describe("Zabbix errors", function()
-	local c = Z.case("12.4.12", "70")
+	local c = Z.case("12.4.16", "70")
 
 	it("shows a downstream failure of /api/ds/query per target, as Grafana's panel does", function()
 		-- The shape Grafana answers when the Zabbix API behind the backend fails (seen on a live stack).

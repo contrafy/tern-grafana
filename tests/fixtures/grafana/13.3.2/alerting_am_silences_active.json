@@ -1,0 +1,1 @@
+[{"comment":"Fixture capture silence","createdBy":"tern-grafana capture","endsAt":"2026-12-03T22:21:13.000Z","id":"b66a1b4e-fcc8-4e66-905f-8bbb18888313","matchers":[{"isEqual":true,"isRegex":false,"name":"alertname","value":"TernGrafanaAlwaysFiring"}],"startsAt":"2026-12-03T21:21:51.619Z","status":{"state":"active"},"updatedAt":"2026-12-03T21:21:51.619Z"}]

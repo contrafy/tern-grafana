@@ -231,9 +231,9 @@ describe("confirm gating", function()
 		local s: any, effects =
 			State.init({ "tern-grafana://silence?context=graf&matchers=alertname%3DTernGrafanaAlwaysFiring" }, nil, env)
 		answer(s, effects, env, {
-			["a:am"] = ok("grafana/12.4.12/alerting_am_alerts.json"),
-			["a:rules"] = ok("grafana/12.4.12/alerting_prom_alerts.json"),
-			sil = ok("grafana/12.4.12/alerting_am_silences.json"),
+			["a:am"] = ok("grafana/12.4.16/alerting_am_alerts.json"),
+			["a:rules"] = ok("grafana/12.4.16/alerting_prom_alerts.json"),
+			sil = ok("grafana/12.4.16/alerting_am_silences.json"),
 		})
 		State.update(s, { kind = "user", name = "ahmad" }, env)
 		State.key(s, key("", "enter"), env)
@@ -247,9 +247,9 @@ describe("confirm gating", function()
 		local _, after = State.update(s, {
 			kind = "http_done",
 			tag = w[1].tag,
-			response = ok("grafana/12.4.12/alerting_am_silence_create.json", 202),
+			response = ok("grafana/12.4.16/alerting_am_silence_create.json", 202),
 		}, env)
-		expect(string.find(s.note, "8f0c1a3e-04ac-4019-8be3-c80a6fba7640 created", 1, true) ~= nil).toBe(true)
+		expect(string.find(s.note, "58b814f4-0b8e-4ae6-8e36-9077924fd3e6 created", 1, true) ~= nil).toBe(true)
 		expect(find(after, "http").request.method).toBe("GET")
 	end)
 end)
@@ -295,7 +295,7 @@ describe("expire", function()
 		expect(s.confirm).toBeNil()
 	end)
 
-	for _, v in { "11.6.16", "12.4.12", "13.3.1" } do
+	for _, v in { "11.6.16", "12.4.16", "13.3.2" } do
 		it(v .. ": reads Grafana's expire answer as success", function()
 			local env = makeEnv()
 			local s: any, effects = State.init({ "tern-grafana://silence?context=graf" }, nil, env)

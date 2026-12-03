@@ -25,7 +25,7 @@ local Synth = require("../lib/synth")
 local View = require("../../../plugin/lib/dashboard/view")
 local json = require("../../lib/json")
 
-local VERSION = "12.4.12"
+local VERSION = "12.4.16"
 local PANELS = 12
 local SERIES, POINTS = 10, 360
 local ANNOTATIONS = 300

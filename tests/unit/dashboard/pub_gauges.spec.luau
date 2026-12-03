@@ -5,11 +5,13 @@
 -- sparkline and threshold ring there, the 2-row stats draw their values
 -- at Grafana's size, and stat sparklines are BigValue's charts.
 local Core = require("../../../plugin/lib/dashboard/core")
+local Fixtures = require("../../lib/fixtures")
 local S = require("./support")
 local Stat = require("../../../plugin/lib/panels/stat")
 local State = require("../../../plugin/lib/dashboard/state")
 local View = require("../../../plugin/lib/dashboard/view")
 local t = require("../../lib/test")
+local json = require("../../lib/json")
 local describe, it, expect = t.describe, t.it, t.expect
 
 local function fixtureFor(version: string, tag: string): string?
@@ -101,11 +103,14 @@ for _, version in S.VERSIONS do
 
 		-- Panel 7 "Memory Usage" (node-mixin), saved with pluginVersion
 		-- "v13.0.0" and no options: gaugePanelMigrationHandler leaves it
-		-- alone (parseFloat("v13.0.0") is NaN), so 13 draws gauge/v2's
-		-- defaults; 11.6 and 12.4 without newGauge draw gauge/v1.
-		it("keeps a v13 gauge's gradient, sparkline and threshold ring on 13 only", function()
+		-- alone (parseFloat("v13.0.0") is NaN), so 13, and 12.4 with the
+		-- newGauge toggle its settings were recorded with, draw gauge/v2's
+		-- defaults; 11.6 draws gauge/v1.
+		it("keeps a v13 gauge's gradient, sparkline and threshold ring where gauge/v2 draws", function()
 			local svg = render(version)["p7.g1"]
-			local v2 = version == "13.3.1"
+			local toggles = json.decode(Fixtures.read(S.grafana(version, "frontend_settings.json"))).featureToggles
+			local v2 = string.sub(version, 1, 3) == "13." or toggles.newGauge == true
+			expect(v2).toBe(version ~= "11.6.16")
 			expect(string.find(svg, 'stroke="url(#tgq', 1, true) ~= nil).toBe(v2)
 			expect(string.find(svg, "tg-area", 1, true) ~= nil).toBe(v2)
 			-- The ring: the threshold steps' colors outside the bar.

@@ -28,13 +28,13 @@ All published ports bind to `127.0.0.1`.
 
 | Service | Image (pinned) | Host port | Notes |
 | --- | --- | --- | --- |
-| grafana12 | `grafana/grafana:12.4.12` | 3000 | Uses the image renderer. Feature toggle `newGauge` on (the 12.4 gauge: shape, segments, sparkline, effects). |
-| grafana11 | `grafana/grafana:11.6.16` | 3011 | Deliberately without a renderer, so the "no renderer" path is real. |
-| grafana13 | `grafana/grafana:13.3.1` (digest pinned) | 3013 | Uses the image renderer (with a local renderer token: 13 refuses the default one). New gauge and new dashboard layouts are on by default; feature toggle `table.autoColumnWidths` on (Grafana Cloud sizes table columns to their content). The latest stable 13.x (no 13.4 image is published yet; see "Grafana 13.4" below). |
+| grafana12 | `grafana/grafana:12.4.16` (digest pinned) | 3000 | Uses the image renderer. Feature toggle `newGauge` on (the 12.4 gauge: shape, segments, sparkline, effects). |
+| grafana11 | `grafana/grafana:11.6.16` (digest pinned) | 3011 | Deliberately without a renderer, so the "no renderer" path is real. |
+| grafana13 | `grafana/grafana:13.3.2` (digest pinned) | 3013 | Uses the image renderer (with a local renderer token: 13 refuses the default one). New gauge and new dashboard layouts are on by default; feature toggle `table.autoColumnWidths` on (Grafana Cloud sizes table columns to their content). The latest stable 13.x (no 13.4 image is published yet; see "Grafana 13.4" below). |
 | renderer | `grafana/grafana-image-renderer:v5.12.7` | internal 8081 | Grafana 12 and 13; accepts the default token (12) and `tern-dev-renderer` (13). |
 | prometheus3 | `quay.io/prometheus/prometheus:v3.16.0` (digest pinned) | 9090 | Exemplar storage, remote-write receiver. |
 | prometheus2 | `prom/prometheus:v2.53.5` (digest pinned) | 9091 | 2.53 LTS, same config and rules as prometheus3. Docker Hub's copy of the quay.io image, so dependabot (`.github/dependabot.yml`) can limit it to 2.53.x patches without holding back prometheus3. |
-| alertmanager | `quay.io/prometheus/alertmanager:v0.34.1` | 9093 | Receives from both Prometheus servers and every Grafana. |
+| alertmanager | `quay.io/prometheus/alertmanager:v0.35.1` (digest pinned) | 9093 | Receives from both Prometheus servers and every Grafana. |
 | loki | `grafana/loki:3.7.11` | 3100 | Volume API enabled. |
 | tempo | `grafana/tempo:3.1.1` | 3200 | Single binary (live store, backend worker; no ingester or compactor in 3.x); OTLP gRPC/HTTP internal (4317/4318); metrics generator on. |
 | node-exporter | `quay.io/prometheus/node-exporter:v1.12.1` | internal | Scrape target. |
@@ -46,6 +46,13 @@ All published ports bind to `127.0.0.1`.
 | zabbix-server, zabbix-web, zabbix-agent | `zabbix/zabbix-{server-pgsql,web-nginx-pgsql,agent2}:alpine-8.0.0` (digests pinned) | web 18080 | Profile `zabbix`, opt-in: `sh scripts/stack.sh zabbix`. Database `zabbix` in the postgres service (created by the server image on first start). Admin / `zabbix`. |
 
 promtool and amtool run from the prometheus and alertmanager images (`docker compose run --entrypoint`).
+
+The three Grafana images are pinned in `dev/versions/grafana11|12|13/compose.yml`, which `dev/compose.yml`
+extends. Dependabot names a docker-compose dependency by its image without the registry, so the three
+`grafana/grafana` lines in one file were one dependency (it once offered the 11.6 target 13.3.2); one
+directory per Grafana is one dependency each, and `.github/dependabot.yml` limits them to patches of their
+own line (11.6.x, 12.4.x, 13.3.x). A new Grafana patch moves `tests/fixtures/grafana/<version>/`: change
+the pin, `up`, re-record with `capture` (see "Upgrading a pinned version"), move the specs over.
 
 All three Grafanas install these pinned plugins at container start (`GF_INSTALL_PLUGINS`, so the first
 start needs network): `grafana-clock-panel` 2.1.8, `marcusolsson-json-datasource` 1.3.23,
@@ -94,8 +101,11 @@ Changing `GF_INSTALL_PLUGINS` recreates the Grafana containers, which wipes thei
   minSeverity 2, unacknowledged), piechart of six per-severity triggers counts, and the triggers
   (problems) panel with a `Priority:1` tag filter. Fixtures `grafana/<version>/zabbix<major><minor>_*`
   (`capture_zabbix`), one set per Zabbix version captured: `zabbix70_` (7.0 LTS, recorded on 7.0.32) and
-  `zabbix80_` (8.0 LTS, the pinned profile). The specs run every recorded Grafana and Zabbix pair;
-  recording 7.0 again needs the 7.0 images in place of the profile's.
+  `zabbix80_` (8.0 LTS, the pinned profile). The specs run every recorded Grafana and Zabbix pair, so a
+  new Grafana directory needs both: drop database `zabbix` from the postgres service, start the profile
+  with a compose override file that sets the three `alpine-7.0.32` images, run `dev/zabbix/bootstrap.sh`
+  and `capture`; then `sh scripts/stack.sh zabbix` (8.0 upgrades the database in place) and `capture`
+  again.
 - Cardinality (`grafanacloud-cardinality-datasource`) is Grafana Cloud only; it has no dev install.
 
 ### What the data looks like
@@ -228,6 +238,12 @@ Observed on the pinned versions; the plugin must handle these, and the fixtures 
   `prometheus/3.15.0`. Its promtool prints `query`, `check rules` and `check config` output as 3.15
   does, but `test rules` heads each file with `Processing test file: <file>` (3.0 to 3.15 print no
   header, 2.53 prints `Unit Testing:  <file>`): `promtool/3.16.0` holds its captures.
+- Alertmanager 0.35.1 answers like 0.34.1: the same v2 API shapes and statuses (alerts, groups,
+  receivers, silences, create, expire, the invalid-id 422, status) and the same amtool arguments, exit
+  codes and output format, so their fixtures stay under `alertmanager/0.34.1` and `amtool/0.34.1`.
+  The alerts there come from the Grafanas: 12.4.16 and 13.3.2 add annotation
+  `__alert_rule_namespace_uid__` and `type='query'`/`type='threshold'` to `__value_string__`, which the
+  plugin hides with every `__...__` annotation.
 - Loki and logcli 3.7.9 and 3.7.11 answer like 3.7.8 (same JSON shapes and statuses, same CLI
   arguments, exit codes and output format), so their fixtures stay under `loki/3.7.8` and `logcli/3.7.8`.
 - PostgreSQL 18 gives the `tern-sql` panels the answers PostgreSQL 17 recorded: the same frame

@@ -85,7 +85,7 @@ describe("plan", function()
 end)
 
 describe("combine", function()
-	for _, v in { "11.6.16", "12.4.12", "13.3.1" } do
+	for _, v in { "11.6.16", "12.4.16", "13.3.2" } do
 		it(v .. ": Grafana's firing and silenced alerts plus its pending ones", function()
 			local plan = assert(Sources.plan(CFG, "graf"))
 			local r = Sources.combine(env, plan, {
@@ -116,7 +116,7 @@ describe("combine", function()
 		local plan = assert(Sources.plan(CFG, "graf"))
 		local r = Sources.combine(env, plan, {
 			am = { status = 0, headers = {}, body = "", error = "timeout", timed_out = true },
-			rules = ok(Fixtures.read("grafana/12.4.12/alerting_prom_alerts.json")),
+			rules = ok(Fixtures.read("grafana/12.4.16/alerting_prom_alerts.json")),
 		})
 		expect(r.ok).toBe(false)
 		expect(r.error_kind).toBe("timeout")

@@ -1,1 +1,0 @@
-{"method":"trigger.get","params":{"output":"extend","filter":{"value":1},"expandDescription":true,"expandData":true,"expandComment":true,"monitored":true,"skipDependent":true,"selectLastEvent":"extend","selectHostGroups":"extend","selectHosts":["host","name"],"selectItems":["name","key_"],"hostids":["10818","10819"],"triggerids":["33179","33180","33178"],"min_severity":2}}

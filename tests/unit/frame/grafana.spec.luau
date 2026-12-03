@@ -12,9 +12,9 @@ local json = require("../../lib/json")
 local t = require("../../lib/test")
 local describe, it, expect = t.describe, t.it, t.expect
 
-local VERSIONS = { "11.6.16", "12.4.12", "13.3.1" }
+local VERSIONS = { "11.6.16", "12.4.16", "13.3.2" }
 -- 15 minutes at 15 s steps.
-local RANGE_POINTS = { ["11.6.16"] = 61, ["12.4.12"] = 61, ["13.3.1"] = 61 }
+local RANGE_POINTS = { ["11.6.16"] = 61, ["12.4.16"] = 61, ["13.3.2"] = 61 }
 
 local env: any = { now_ms = 0, decode = json.decode, encode = json.encode, null = json.null }
 
@@ -104,7 +104,7 @@ end
 
 describe("nanos", function()
 	it("adds the sub-millisecond part to time values", function()
-		local raw = json.decode(Fixtures.read("grafana/12.4.12/ds_query_tempo_search.json"))
+		local raw = json.decode(Fixtures.read("grafana/12.4.16/ds_query_tempo_search.json"))
 		local rawFrame = raw.results.A.frames[1]
 		local ms = rawFrame.data.values[2][1]
 		local ns = rawFrame.data.nanos[2][1]

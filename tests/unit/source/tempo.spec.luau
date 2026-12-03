@@ -26,12 +26,13 @@ type Capture = {
 }
 
 -- One capture run each: the Grafanas proxied the Tempo of their run, so they
--- share its trace id and search range. Grafana 13.3.1 was recorded in a later
--- run than tempo/3.1.1/.
+-- share its trace id and search range. Grafana 12.4.16 and 13.3.2 were
+-- recorded in a later run than tempo/3.1.1/. Their trace id has 31 hex digits
+-- (Tempo search drops the leading zero); spans carry all 32.
 local CAPTURES: { Capture } = {
 	{
 		tempo = "tempo/2.10.8/",
-		grafana = { "11.6.16", "12.4.12" },
+		grafana = { "11.6.16" },
 		trace_id = "82c9f1c2bda850d878e52762cc0816",
 		span_trace_id = "0082c9f1c2bda850d878e52762cc0816",
 		start = S.START,
@@ -48,11 +49,11 @@ local CAPTURES: { Capture } = {
 		first_hit = "164255f64ce38336a24e7554229ba384",
 	},
 	{
-		grafana = { "13.3.1" },
-		trace_id = "10c8f21cbcaf2b307224a3104e43bd64",
-		span_trace_id = "10c8f21cbcaf2b307224a3104e43bd64",
-		start = 1794413211,
-		stop = 1794414111,
+		grafana = { "12.4.16", "13.3.2" },
+		trace_id = "f9311ff3372000b43eb1a2cf8801b6b",
+		span_trace_id = "0f9311ff3372000b43eb1a2cf8801b6b",
+		start = 1796331973,
+		stop = 1796332873,
 	},
 }
 
@@ -265,7 +266,7 @@ describe("tempo search", function()
 		end)
 	end
 
-	for _, v in { "12.4.12", "13.3.1" } do
+	for _, v in { "12.4.16", "13.3.2" } do
 		it("reads Grafana " .. v .. "'s Traces table frame from /api/ds/query", function()
 			local r: any =
 				Tempo.parseSearch("dsquery", S.response("grafana/" .. v .. "/ds_query_tempo_search.json"), S.env)

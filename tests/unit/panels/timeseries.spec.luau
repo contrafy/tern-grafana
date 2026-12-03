@@ -12,10 +12,10 @@ local env = S.env
 
 -- The idle series' legend Last * / Max per prom_range capture, the end of
 -- the 15m window each was captured in, and a sample near its middle.
-local LAST_IDLE = { ["11.6.16"] = "9.62", ["12.4.12"] = "9.45", ["13.3.1"] = "7.60" }
-local MAX_IDLE = { ["11.6.16"] = "9.69", ["12.4.12"] = "9.69", ["13.3.1"] = "9.46" }
-local TO_MS = { ["11.6.16"] = 1791577908000, ["12.4.12"] = 1791577908000, ["13.3.1"] = 1794414168000 }
-local MID_SAMPLE = { ["11.6.16"] = 30, ["12.4.12"] = 30, ["13.3.1"] = 30 }
+local LAST_IDLE = { ["11.6.16"] = "9.62", ["12.4.16"] = "9.30", ["13.3.2"] = "9.17" }
+local MAX_IDLE = { ["11.6.16"] = "9.69", ["12.4.16"] = "9.44", ["13.3.2"] = "9.44" }
+local TO_MS = { ["11.6.16"] = 1791577908000, ["12.4.16"] = 1796332878000, ["13.3.2"] = 1796332908000 }
+local MID_SAMPLE = { ["11.6.16"] = 30, ["12.4.16"] = 30, ["13.3.2"] = 30 }
 
 local function count(s: string, needle: string): number
 	local n, i = 0, 1

@@ -20,7 +20,7 @@ local describe, it, expect = t.describe, t.it, t.expect
 local ENV: any = { now_ms = 0, decode = json.decode, encode = json.encode, null = json.null }
 local PATH = "/home/u/.config/tern-grafana/config.json"
 local TOKEN = "glsa_TOKENMARK_0123456789abcdef_9a8b7c6d"
-local GRAFANA = "grafana/12.4.12/"
+local GRAFANA = "grafana/12.4.16/"
 
 local EXISTING = [[
 {
@@ -282,7 +282,7 @@ describe("connect: test before store", function()
 		})
 		local view = json.encode(View.view(s, ENV))
 		expect(view).toContain("Signed in as sa-1-tern-dev")
-		expect(view).toContain("Grafana 12.4.12")
+		expect(view).toContain("Grafana 12.4.16")
 		expect(view).toContain("silences or annotations (Viewer role)")
 		local editor = json.encode(View.view(tested("macos"), ENV))
 		expect((string.find(editor, "Viewer role", 1, true))).toBeNil()

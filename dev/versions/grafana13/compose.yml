@@ -1,0 +1,5 @@
+# The grafana13 service's image (the Grafana 13.3 target), alone in its directory so dependabot
+# (.github/dependabot.yml) offers it 13.3.x patches only. dev/compose.yml extends this service.
+services:
+  grafana13:
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
