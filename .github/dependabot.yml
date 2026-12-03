@@ -20,3 +20,7 @@ updates:
       # the same image from quay.io (prometheus/prometheus): patch releases only.
       - dependency-name: prom/prometheus
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Zabbix 8.0 (the zabbix profile's database lives in the postgres service) supports PostgreSQL 15 to
+      # 18 and its server does not start on 19: 18.x updates only (docs/dev-stack.md).
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

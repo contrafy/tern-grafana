@@ -35,13 +35,13 @@ All published ports bind to `127.0.0.1`.
 | prometheus3 | `quay.io/prometheus/prometheus:v3.16.0` (digest pinned) | 9090 | Exemplar storage, remote-write receiver. |
 | prometheus2 | `prom/prometheus:v2.53.5` (digest pinned) | 9091 | 2.53 LTS, same config and rules as prometheus3. Docker Hub's copy of the quay.io image, so dependabot (`.github/dependabot.yml`) can limit it to 2.53.x patches without holding back prometheus3. |
 | alertmanager | `quay.io/prometheus/alertmanager:v0.34.1` | 9093 | Receives from both Prometheus servers and every Grafana. |
-| loki | `grafana/loki:3.7.9` | 3100 | Volume API enabled. |
+| loki | `grafana/loki:3.7.11` | 3100 | Volume API enabled. |
 | tempo | `grafana/tempo:3.1.1` | 3200 | Single binary (live store, backend worker; no ingester or compactor in 3.x); OTLP gRPC/HTTP internal (4317/4318); metrics generator on. |
 | node-exporter | `quay.io/prometheus/node-exporter:v1.12.1` | internal | Scrape target. |
-| postgres | `postgres:18.7-alpine` (digest pinned) | internal 5432 | Seeded once from `dev/postgres/init.sql`; datasource `postgres` in every Grafana; also holds the Zabbix profile's database. Data in the image's anonymous volume (`/var/lib/postgresql`). Postgres refuses a data directory from another major version, so when the existing container's major differs from the pinned one, `up` and `zabbix` remove it with its volume and let it reseed (rerun `zabbix` afterwards). |
+| postgres | `postgres:18.7-alpine` (digest pinned) | internal 5432 | Seeded once from `dev/postgres/init.sql`; datasource `postgres` in every Grafana; also holds the Zabbix profile's database, which is why it stays on 18 (see "Server behavior" below; dependabot offers 18.x only). Data in the image's anonymous volume (`/var/lib/postgresql`). Postgres refuses a data directory from another major version, so when the existing container's major differs from the pinned one, `up` and `zabbix` remove it with its volume and let it reseed (rerun `zabbix` afterwards). |
 | loggen | `quay.io/curl/curl:8.23.0` | none | `dev/generators/loggen.sh`: labeled logs every 2 s, plus one line per recent Tempo trace every 10 s. |
 | tracegen-frontend, tracegen-payments | `ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.163.0` | none | OTLP traces; payments spans carry error status. |
-| logcli | `grafana/logcli:3.7.9` | none | Profile `tools`; only used by `capture` via `docker compose run`. Kept at Loki's version. |
+| logcli | `grafana/logcli:3.7.11` | none | Profile `tools`; only used by `capture` via `docker compose run`. Kept at Loki's version (and so are the e2e wrappers in `tests/e2e/lib.sh`). |
 | jsonapi | `busybox:1.38.0-musl` (digest pinned) | internal 8080 | Static OpenWeatherMap-like documents from `dev/json/` for the JSON API datasources. |
 | zabbix-server, zabbix-web, zabbix-agent | `zabbix/zabbix-{server-pgsql,web-nginx-pgsql,agent2}:alpine-8.0.0` (digests pinned) | web 18080 | Profile `zabbix`, opt-in: `sh scripts/stack.sh zabbix`. Database `zabbix` in the postgres service (created by the server image on first start). Admin / `zabbix`. |
 
@@ -228,11 +228,16 @@ Observed on the pinned versions; the plugin must handle these, and the fixtures 
   `prometheus/3.15.0`. Its promtool prints `query`, `check rules` and `check config` output as 3.15
   does, but `test rules` heads each file with `Processing test file: <file>` (3.0 to 3.15 print no
   header, 2.53 prints `Unit Testing:  <file>`): `promtool/3.16.0` holds its captures.
-- Loki and logcli 3.7.9 answer like 3.7.8 (same JSON shapes, same CLI output format), so their
-  fixtures stay under `loki/3.7.8` and `logcli/3.7.8`.
+- Loki and logcli 3.7.9 and 3.7.11 answer like 3.7.8 (same JSON shapes and statuses, same CLI
+  arguments, exit codes and output format), so their fixtures stay under `loki/3.7.8` and `logcli/3.7.8`.
 - PostgreSQL 18 gives the `tern-sql` panels the answers PostgreSQL 17 recorded: the same frame
   schemas and row counts, every value of the queries without a time range, and the per-minute `rps`
   values recomputed at the recorded timestamps.
+- PostgreSQL 19 gives the `tern-sql` panels the same answers too (checked on 19.0), but the stack stays
+  on 18: Zabbix 8.0 supports PostgreSQL 15 to 18, and on 19 its server creates the schema, then exits
+  with `unrecognized configuration parameter "escape_string_warning"` (19 removed it; the server sets
+  it when it connects), so the Zabbix profile gets no problems.
+  `.github/dependabot.yml` limits postgres to 18.x updates until a Zabbix release supports 19.
 - Zabbix 8.0 takes the requests the plugin sends 7.0 unchanged and answers with the 7.0 shapes plus
   fields: problems gain `cep_ruleid` and `flags`, their acknowledges `cep_ruleid`, `details` and
   `maintenanceid`, a trigger's `lastEvent` gains `flags`. Event ids depend on what the server did

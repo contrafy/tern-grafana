@@ -88,7 +88,7 @@ write_tools() {
 	docker_bin=$(command -v docker)
 	docker_host=${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null)}
 	for t in promtool=quay.io/prometheus/prometheus:v3.16.0 amtool=quay.io/prometheus/alertmanager:v0.34.1 \
-		logcli=grafana/logcli:3.7.9; do
+		logcli=grafana/logcli:3.7.11; do
 		cat >"$E2E_BIN/${t%%=*}" <<EOF
 #!/bin/sh
 # e2e wrapper: ${t%%=*} from the dev stack's image, on the host network.
