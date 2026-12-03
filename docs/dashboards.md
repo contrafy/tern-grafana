@@ -58,8 +58,11 @@ compatibility scan as "the dashboard has no panels".
 
 Moving the focus scrolls the focused panel into view; the mouse wheel scrolls the dashboard. In the grid each panel
 is cut at its Grafana height (a long logs panel or legend shows its first lines); expand it with `enter` to see all
-of it. Clicking a panel focuses it, double-clicking expands it, clicking a row header collapses or expands the row, and
-clicking a variable chip opens its picker.
+of it. The expanded panel fills the pane's height below the dashboard's header, as Grafana's panel view fills the
+page: charts, gauges and stats grow to it (a long bottom legend scrolls in its 35%, as in Grafana), logs and tables
+show all their lines. Clicking a panel focuses it,
+double-clicking expands it, clicking a row header collapses or expands the row, and clicking a variable chip opens
+its picker.
 
 Panels keep their gridPos widths, as Grafana's grid does: a 2-column stat beside a 10-column table stays 2 columns
 wide. Below Grafana's `md` breakpoint (a block narrower than 769 px) every panel takes the full width, one under
