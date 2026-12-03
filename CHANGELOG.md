@@ -7,6 +7,30 @@ versions may break).
 
 ## [Unreleased]
 
+### Changed
+
+- Dev stack: Prometheus 3 runs 3.16.0 and Prometheus 2 stays on 2.53.5 (dependabot only offers it 2.53.x
+  patches), PostgreSQL runs 18.7, logcli 3.7.9 matches Loki, and the Zabbix profile runs Zabbix 8.0 LTS.
+  `scripts/stack.sh` recreates the postgres container from its seed when the pinned major version changes,
+  since Postgres will not start on another major's data. Zabbix fixtures are recorded per Zabbix version
+  (`zabbix70_`, `zabbix80_`), and the Zabbix specs run against 7.0 and 8.0 on Grafana 11, 12 and 13.
+
+### Fixed
+
+- The status segments (alerts, watches, IRM) are less likely to be paused by Tern on a busy machine: Tern counts a
+  call's waits for the CPU and its native calls against a wall-time cap, so the window now reads one kv summary per
+  one-second tick instead of seven per five-second tick, and the status formatter makes no call into Tern at all;
+  every summary is still read every five seconds.
+- Dashboard link chips show Grafana's icons: the link's `icon` before its title, a
+  dashboards dropdown's bars (no caret; an untitled dropdown is the icon alone) and a
+  listed dashboard's apps icon.
+- The radial gauge's sparkline marks the reducer's sample only on Grafana 12.4 and later,
+  read from the server's version; Grafana 12.3's new gauge draws the line alone.
+- Table panels and the Query block's table draw their text in Tern's sans at Grafana's 14 px instead
+  of the monospace font, tracked to Inter's widths, so text Grafana fits (dates, long labels) is no
+  longer cut in Tern; JSON view cells stay monospace and gauge cells size their value box in the
+  same font.
+
 ## [0.7.0] - 2026-11-24
 
 ### Added

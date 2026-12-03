@@ -65,7 +65,9 @@ Panels keep their gridPos widths, as Grafana's grid does: a 2-column stat beside
 wide. Below Grafana's `md` breakpoint (a block narrower than 769 px) every panel takes the full width, one under
 the other. The dashboard's links (`dashboard.links`) are chips after the variables: a link opens in the browser pane
 (with the time range and variables when the link keeps them); a "dashboards" link lists the dashboards with its tags
-(a dropdown, or a chip per dashboard) and opens the picked one as a dashboard block.
+(a dropdown, or a chip per dashboard) and opens the picked one as a dashboard block. Each chip shows Grafana's
+icon before its title: the link's `icon` (external link, dashboard, question, info, bolt, doc, cloud), a dropdown's
+bars (an untitled dropdown is the icon alone) and a listed dashboard's apps icon.
 
 ## Variables
 
@@ -292,7 +294,7 @@ the obvious. In the grid every panel is cut at its Grafana height (gridPos rows)
   between gaps draws nothing, as Grafana's sparkline draws no points; a flat series lies on the bottom edge. The
   chart is drawn only where Grafana's layout has one: a box over 100 px tall (over 50 px when wide), so a 3-row stat
   shows its value alone. A `fixedColor` of `text` is Tern's own text color in both themes.
-- **Gauge.** Grafana 12 with the `newGauge` feature toggle (read from Grafana's frontend settings; on in Grafana
+- **Gauge.** Grafana 12.3 and later with the `newGauge` feature toggle (read from Grafana's frontend settings; on in Grafana
   Cloud) draws the radial gauge: `shape` gauge (a 220 degree arc) or circle, `barWidthFactor`, `barShape`
   rounded, `segmentCount`/`segmentSpacing`, `neutral` (the bar runs between the neutral value and the value,
   clamped to min..max), `endpointMarker` point (on rounded bars only, as Grafana), `effects.gradient` (on by
@@ -302,7 +304,7 @@ the obvious. In the grid every panel is cut at its Grafana height (gridPos rows)
   neutral value around the arc; on a circle min and max stand side by side at twelve o'clock, and on an arc the end
   labels keep inside its ends, as RadialScaleLabels places them), `sparkline` (a smoothed line, the time series'
   monotone cubic, with a 6 px point on the sample the reducer picked, for first, last, min and max and their
-  not-null forms, as Grafana 12.4 and 13 draw it),
+  not-null forms, as Grafana 12.4 and 13 draw it; Grafana 12.3 draws the line without the point),
   `textMode` and the text sizes. A
   gauge saved before the new gauge gets no gradient or sparkline, as Grafana's migration decides
   (`parseFloat(pluginVersion)` below 13 without a `shape`: a version such as `v13.0.0` is not migrated). Without
@@ -389,6 +391,9 @@ the obvious. In the grid every panel is cut at its Grafana height (gridPos rows)
   JSON view; pill and markdown on non-string fields fall back to auto, as in Grafana. The sparkline, image,
   data-links, actions and custom cell types take the ladder. `custom.align`, `custom.hidden`, `options.sortBy`
   and the footer (`options.footer` with its reducer, or per-field `custom.footer.reducers`) apply.
+- **Type.** Cells and headers are drawn in Tern's sans (Geist) at Grafana's 14 px, headers at weight 500,
+  tracked so text runs as wide as Grafana's Inter: a cell Grafana fits (a date, a long label) fits in Tern too,
+  and one Grafana cuts to an ellipsis is cut at about the same character. JSON view cells stay monospace.
 - **Columns.** Sized as Grafana 13's table does, by the server's `table.autoColumnWidths` OpenFeature flag (read
   from Grafana's `/ofrep/v1/evaluate/flags/...` endpoint once per dashboard load, as its frontend reads it; on in
   Grafana Cloud, off by default and before Grafana 13). Always `custom.width` exactly. With the flag on, other
