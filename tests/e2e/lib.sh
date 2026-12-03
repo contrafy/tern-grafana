@@ -87,7 +87,7 @@ write_tools() {
 	mkdir -p "$E2E_BIN"
 	docker_bin=$(command -v docker)
 	docker_host=${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null)}
-	for t in promtool=quay.io/prometheus/prometheus:v3.16.0 amtool=quay.io/prometheus/alertmanager:v0.34.1 \
+	for t in promtool=quay.io/prometheus/prometheus:v3.16.0 amtool=quay.io/prometheus/alertmanager:v0.35.1 \
 		logcli=grafana/logcli:3.7.11; do
 		cat >"$E2E_BIN/${t%%=*}" <<EOF
 #!/bin/sh
@@ -96,6 +96,9 @@ export DOCKER_HOST='$docker_host'
 exec '$docker_bin' run --rm -i --network host --entrypoint ${t%%=*} ${t#*=} "\$@"
 EOF
 		chmod +x "$E2E_BIN/${t%%=*}"
+		# Pulled here, not on first use: docker run's pull messages would land in
+		# the tool output the lenses read.
+		docker image inspect "${t#*=}" >/dev/null 2>&1 || docker pull -q "${t#*=}" >/dev/null
 	done
 	cat >"$E2E_BIN/helm" <<'EOF'
 #!/bin/sh
