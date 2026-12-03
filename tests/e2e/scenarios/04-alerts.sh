@@ -13,12 +13,13 @@ contains "always-firing alert listed" "$(btext alerts '.sf-card-head')" "alertna
 contains "target-down alert listed" "$(btext alerts '.sf-card-head')" "alertname=TernTargetDown 1 firing"
 shot inbox
 
-# The status segment counts the same firing alerts (bar on for this check only).
-ctl status-bar on >/dev/null
-seg() { texts '#statusline .sl-plugin' | jq -r '.[] | select(endswith(" firing"))' | head -1; }
+# The status segment counts the same firing alerts (segments widget placed for
+# this check only).
+segments_on
+seg() { texts "$SEGMENTS" | jq -r '.[] | select(endswith(" firing"))' | head -1; }
 seg_is() { [ "$(seg)" = "$1" ]; }
 E2E_WAIT=40 wait_for "the alerts status segment" seg_is "$want firing"
-ctl status-bar off >/dev/null
+segments_off
 
 keys v
 bwait alerts "recording" '.sf-badge' || return

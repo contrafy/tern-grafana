@@ -7,7 +7,8 @@ Paste everything below the line.
 
 **Title:** Plugin blobs are never evicted while the daemon runs; no way for a block to release a blob
 
-**Tern version:** 0.9.16 (41a10a5). Also seen on 0.9.13 (8c6dfbd), and on 0.7.0 and 0.8.3, which never evicted at all.
+**Tern version:** 0.9.33 (3a79092). Also seen on 0.9.16 (41a10a5) and 0.9.13 (8c6dfbd), and on 0.7.0 and 0.8.3, which
+never evicted at all.
 
 ## Summary
 
@@ -19,12 +20,13 @@ auto-refresh) therefore grows the cache for as long as the daemon lives, which o
 cannot release a blob, cannot read the cache size, and must not touch the directory itself.
 
 The 1 GiB start-up trim was described on the Limits page in 0.9.13 ("Blobs kept on disk: 1 GiB; the least recently
-shown go when the daemon starts"); the 0.9.16 Limits page no longer mentions blobs at all, and the `image` element
-page only says an id keeps working "while Tern's blob cache keeps the bytes". The behavior is unchanged.
+shown go when the daemon starts"); the Limits page of 0.9.16 and 0.9.33 no longer mentions blobs at all, and the
+`image` element page only says an id keeps working "while Tern's blob cache keeps the bytes". The behavior is
+unchanged on 0.9.33.
 
 ## Environment
 
-- Tern 0.9.16 (41a10a5), macOS 27 (arm64), Apple M5.
+- Tern 0.9.33 (3a79092), macOS 27 (arm64), Apple M5.
 - A plugin block that shows SVG charts in `image` nodes (`{k = "image", p = {blob = id}}`) and replaces them when its
   data changes.
 - Tern run with an isolated `HOME` (and `CFFIXED_USER_HOME`), so the cache directory belongs to this test only.
@@ -35,7 +37,7 @@ page only says an id keeps working "while Tern's blob cache keeps the bytes". Th
    the SHA-256 of its bytes, modification times spread over the last 30 days.
 2. Start Tern; count files and bytes in `$HOME/Library/Caches/Tern/blobs`.
 3. In a plugin block, every second build an SVG of about 100 KB whose content includes a counter, call
-   `cx:blob(svg, "image/svg+xml")`, put the id in an `image` node and `cx:render()`. Count every 10 seconds for
+   `cx:blob(svg, "image/svg+xml")`, put the id in an `image` node and `cx:render()`. Count every 25 seconds for
    100 seconds.
 4. Close the block; count again after a minute.
 5. Quit Tern (window and daemon) and start it again; count again.
@@ -46,16 +48,19 @@ block releases what only it showed.
 Actual: the cap is applied at daemon start only; in between, every new image is a new file kept until the next
 start.
 
-## Measurements (Tern 0.9.16)
+## Measurements (Tern 0.9.33)
 
 | Step | files | bytes |
 | --- | --- | --- |
-| 1. Prefilled (1100 + 14 real blobs) | 1114 | 1,153,961,123 |
-| 2. After daemon start | 1037 | 1,073,220,771 (under 1 GiB = 1,073,741,824; the 77 oldest removed) |
-| 3. Block adding a 100 KB image per second, after 92 s | 1128 | 1,082,323,219 (10 to 11 files added per 10 s sample) |
-| 3. Files removed in any 10 s sample | 0 | |
-| 4. Block closed, 60 s later | 1132 | 1,082,723,327 (unchanged since the close) |
-| 5. Quit and start again | 1123 | 1,073,286,143 (the 9 oldest removed) |
+| 1. Prefilled (1100 + 1 real blob) | 1101 | 1,153,435,813 |
+| 2. After daemon start | 1024 | 1,072,695,461 (under 1 GiB = 1,073,741,824; the 77 oldest removed) |
+| 3. Block adding a 100 KB image per second, after 100 s | 1114 | 1,081,701,932 (25 files added per 25 s sample) |
+| 3. Files removed in any sample | 0 | |
+| 4. Block closed, 60 s later | 1114 | 1,081,701,932 (unchanged since the close) |
+| 5. Quit and start again | 1106 | 1,073,313,324 (the 8 oldest removed) |
+
+The same steps on 0.9.16 gave the same picture (1114 -> 1037 at start, 91 added and 0 removed in 92 s, 1132 -> 1123
+at the next start).
 
 A real workload (tern-grafana: one dashboard with 30 s auto-refresh and a query chart shown, a second dashboard in a
 background tab), after the plugin already skips unchanged images and pauses background tabs, on Tern 0.9.16: 15 new
@@ -80,7 +85,7 @@ What remains is genuinely new pictures, and those can only be reclaimed by Tern.
 ## Why the plugin cannot fix this
 
 - There is no API to release a blob, to replace one in place, or to read the cache size (`BlockCx` has only
-  `blob(bytes, mime)`; tern-sdk `plugins/tern.d.luau` at ba85dce, the typings `tern plugin types` writes on 0.9.16).
+  `blob(bytes, mime)`; tern-sdk `plugins/tern.d.luau` at 25444b1, the typings `tern plugin types` writes on 0.9.33).
 - Deleting files from the plugin would race the window, which may still be showing them, and the cache is shared by
   every plugin and pane.
 

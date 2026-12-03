@@ -136,6 +136,22 @@ log_lines() {
 	wc -l <"$(daemon_log)" | tr -d ' '
 }
 
+# --- Status segments ---------------------------------------------------------
+
+# The plugin's status segments (`tern.chrome.status`). Tern 0.9.33 replaced the
+# status line with the widget bar: the segments show in its "Plugin segments"
+# widget (id `status`), which a fresh window does not place. segments_on
+# places that widget alone, segments_off empties the bar again.
+SEGMENTS='#widgetbar .wg-seg'
+
+segments_on() {
+	ctl widgets set status >/dev/null
+}
+
+segments_off() {
+	ctl widgets set >/dev/null
+}
+
 # --- Waiting -----------------------------------------------------------------
 
 # wait_for DESCRIPTION CMD...: retry CMD for up to E2E_WAIT seconds.
