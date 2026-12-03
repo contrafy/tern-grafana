@@ -37,6 +37,7 @@ local Env = require("../env")
 local FieldConfig = require("./fieldconfig")
 local Frame = require("../frame/types")
 local Gauge = require("./gauge")
+local Geist = require("../render/geist")
 local Grid = require("../render/grid")
 local Html = require("./html")
 local Interpolate = require("../dashboard/interpolate")
@@ -87,8 +88,8 @@ export type Column = {
 	head: string,
 	numeric: boolean,
 	item: Item,
-	-- Gauge columns: the longest shown value in characters (0 with
-	-- valueDisplayMode hidden), capped at MAX_VALUE_WIDTH.
+	-- Gauge columns: the longest shown value's width in VALUE_STEP px
+	-- (0 with valueDisplayMode hidden), capped at MAX_VALUE_WIDTH.
 	value_width: number?,
 	-- custom.width and custom.minWidth in px.
 	width: number?,
@@ -125,8 +126,21 @@ M.MAX_ROWS = 500
 -- column and scrolls sideways, as tg-wrap does.
 M.MAX_COLUMNS = 48
 
--- panels.css has tgp-gw-0 .. tgp-gw-<MAX_VALUE_WIDTH>.
-M.MAX_VALUE_WIDTH = 24
+-- Cell text as panels.css draws it (tgp-table): Geist Regular at TableNG's
+-- 14 px, tracked TRACKING px a character so it runs as wide as Grafana's
+-- Inter with its 0.15 px body letter-spacing (Geist alone is about 4%
+-- narrower). Text widths the plugin computes use these metrics.
+M.FONT_SIZE = 14
+M.TRACKING = 0.3
+
+-- panels.css has tgp-gw-0 .. tgp-gw-<MAX_VALUE_WIDTH>, VALUE_STEP px apart.
+M.VALUE_STEP = 4
+M.MAX_VALUE_WIDTH = 50
+
+-- The width in px of `text` in a table cell.
+function M.textWidth(text: string): number
+	return Geist.px(text, Geist.REGULAR, M.FONT_SIZE, M.TRACKING)
+end
 
 -- panels.css has tgp-cw-5 .. tgp-cw-<MAX_WIDTH_CLASS> (custom.width) and
 -- tgp-cmin-5 .. (custom.minWidth), in 10px steps.
@@ -801,14 +815,14 @@ function M.build(panel: any, frames: { Frame }, env: Env, opts: Common.Options):
 	end
 	for c, col in columns do
 		if kinds[c] == "gauge" then
-			local width = 0
+			local px = 0
 			for _, row in rows do
 				local cell = row[c]
 				if cell.value_mode ~= "hidden" then
-					width = math.max(width, utf8.len(cell.text) or #cell.text)
+					px = math.max(px, M.textWidth(cell.text))
 				end
 			end
-			col.value_width = math.min(width, M.MAX_VALUE_WIDTH)
+			col.value_width = math.min(math.ceil(px / M.VALUE_STEP), M.MAX_VALUE_WIDTH)
 		end
 	end
 	-- Footer: the panel-wide reducer (options.footer) or per-field reducers.
@@ -892,8 +906,8 @@ end
 -- BarGaugeCell: a horizontal bar gauge filling the cell, the value after
 -- it (valueDisplayMode text: plain, color: in the value's color, hidden:
 -- none). The wrapper gives the bar a width in the content-sized column; the
--- value box is `width` characters wide (getAlignmentFactor: the column's
--- longest value), so the bar shrinks first and the value is never cut.
+-- value box is `width` steps of VALUE_STEP px wide (getAlignmentFactor: the
+-- column's longest value), so the bar shrinks first and the value is never cut.
 local function gaugeNode(cell: Cell, width: number): Node
 	local bar: Node
 	if cell.segments then
@@ -943,7 +957,8 @@ local function contentNode(cell: Cell, width: number): Node | string
 	elseif cell.kind == "markdown" then
 		return { k = "el", p = { tag = "div", class = "tgp-cmd" }, c = { { k = "md", p = { text = cell.text } } } }
 	elseif cell.kind == "json-view" then
-		return Grid.text(cell.text, "mono")
+		-- getJsonCellStyles: the table's one monospace cell.
+		return { k = "el", p = { tag = "span", class = "tgp-json", text = cell.text } }
 	elseif cell.kind == "color-text" then
 		if cell.class then
 			return { k = "el", p = { tag = "span", class = cell.class :: string, text = cell.text } }

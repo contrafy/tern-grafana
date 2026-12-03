@@ -56,7 +56,24 @@
 .tgp-bgs.tgp-neutral,
 .tgp-bgs.tgp-muted { background: var(--l3); color: var(--t1); }
 
-/* Table cells (lib/panels/table.luau). */
+/* Table cells (lib/panels/table.luau) and the Query block's table
+   (lib/render/table.luau): TableNG's type, Inter 14px with the body's
+   0.15px letter-spacing, its headers at weight 500, as Tern's sans (Geist)
+   at 14px, tracked so its text runs as wide as Inter's (table.luau TRACKING:
+   Geist is about 4% narrower), so the same text fits or is cut as in
+   Grafana. Digits are proportional, as in TableNG (Grafana 13 sets
+   font-variant-numeric: normal on the grid). */
+.tg-table[data-role="tern-grafana.table"] {
+	font-family: var(--sans);
+	font-size: 14px;
+	font-weight: 400;
+	letter-spacing: 0.3px;
+}
+.tg-table[data-role="tern-grafana.table"] .tg-h { font-weight: 500; letter-spacing: 0.25px; }
+.tg-table[data-role="tern-grafana.table"] .tg-num { font-variant-numeric: normal; }
+
+/* json-view cells (getJsonCellStyles): monospace, untracked. */
+.tgp-json { font-family: var(--mono, monospace); letter-spacing: 0; }
 
 /* Gauge cells (BarGaugeCell): the bar needs a width in a content-sized
    column; the value sits after it. */
@@ -67,39 +84,66 @@
 .tgp-fit .tgp-gc { min-width: 130px; }
 .tgp-gc .sf-meter,
 .tgp-gc .sf-mt-track { height: 14px; border-radius: 3px; }
-/* The value box is at least the column's longest value wide (0.6em a character:
-   the monospace advance), and never narrower than its own text. */
+/* The value box is at least the column's longest value wide (N x 4px, the
+   value measured in the cell font by table.luau textWidth), and never
+   narrower than its own text. */
 .tgp-gc-v { flex: none; text-align: right; white-space: nowrap; }
-.tgp-gw-0 { min-width: 0em; }
-.tgp-gw-1 { min-width: 0.6em; }
-.tgp-gw-2 { min-width: 1.2em; }
-.tgp-gw-3 { min-width: 1.8em; }
-.tgp-gw-4 { min-width: 2.4em; }
-.tgp-gw-5 { min-width: 3em; }
-.tgp-gw-6 { min-width: 3.6em; }
-.tgp-gw-7 { min-width: 4.2em; }
-.tgp-gw-8 { min-width: 4.8em; }
-.tgp-gw-9 { min-width: 5.4em; }
-.tgp-gw-10 { min-width: 6em; }
-.tgp-gw-11 { min-width: 6.6em; }
-.tgp-gw-12 { min-width: 7.2em; }
-.tgp-gw-13 { min-width: 7.8em; }
-.tgp-gw-14 { min-width: 8.4em; }
-.tgp-gw-15 { min-width: 9em; }
-.tgp-gw-16 { min-width: 9.6em; }
-.tgp-gw-17 { min-width: 10.2em; }
-.tgp-gw-18 { min-width: 10.8em; }
-.tgp-gw-19 { min-width: 11.4em; }
-.tgp-gw-20 { min-width: 12em; }
-.tgp-gw-21 { min-width: 12.6em; }
-.tgp-gw-22 { min-width: 13.2em; }
-.tgp-gw-23 { min-width: 13.8em; }
-.tgp-gw-24 { min-width: 14.4em; }
+.tgp-gw-0 { min-width: 0px; }
+.tgp-gw-1 { min-width: 4px; }
+.tgp-gw-2 { min-width: 8px; }
+.tgp-gw-3 { min-width: 12px; }
+.tgp-gw-4 { min-width: 16px; }
+.tgp-gw-5 { min-width: 20px; }
+.tgp-gw-6 { min-width: 24px; }
+.tgp-gw-7 { min-width: 28px; }
+.tgp-gw-8 { min-width: 32px; }
+.tgp-gw-9 { min-width: 36px; }
+.tgp-gw-10 { min-width: 40px; }
+.tgp-gw-11 { min-width: 44px; }
+.tgp-gw-12 { min-width: 48px; }
+.tgp-gw-13 { min-width: 52px; }
+.tgp-gw-14 { min-width: 56px; }
+.tgp-gw-15 { min-width: 60px; }
+.tgp-gw-16 { min-width: 64px; }
+.tgp-gw-17 { min-width: 68px; }
+.tgp-gw-18 { min-width: 72px; }
+.tgp-gw-19 { min-width: 76px; }
+.tgp-gw-20 { min-width: 80px; }
+.tgp-gw-21 { min-width: 84px; }
+.tgp-gw-22 { min-width: 88px; }
+.tgp-gw-23 { min-width: 92px; }
+.tgp-gw-24 { min-width: 96px; }
+.tgp-gw-25 { min-width: 100px; }
+.tgp-gw-26 { min-width: 104px; }
+.tgp-gw-27 { min-width: 108px; }
+.tgp-gw-28 { min-width: 112px; }
+.tgp-gw-29 { min-width: 116px; }
+.tgp-gw-30 { min-width: 120px; }
+.tgp-gw-31 { min-width: 124px; }
+.tgp-gw-32 { min-width: 128px; }
+.tgp-gw-33 { min-width: 132px; }
+.tgp-gw-34 { min-width: 136px; }
+.tgp-gw-35 { min-width: 140px; }
+.tgp-gw-36 { min-width: 144px; }
+.tgp-gw-37 { min-width: 148px; }
+.tgp-gw-38 { min-width: 152px; }
+.tgp-gw-39 { min-width: 156px; }
+.tgp-gw-40 { min-width: 160px; }
+.tgp-gw-41 { min-width: 164px; }
+.tgp-gw-42 { min-width: 168px; }
+.tgp-gw-43 { min-width: 172px; }
+.tgp-gw-44 { min-width: 176px; }
+.tgp-gw-45 { min-width: 180px; }
+.tgp-gw-46 { min-width: 184px; }
+.tgp-gw-47 { min-width: 188px; }
+.tgp-gw-48 { min-width: 192px; }
+.tgp-gw-49 { min-width: 196px; }
+.tgp-gw-50 { min-width: 200px; }
 
 /* Panel grids (the Zabbix problems list): tracks may shrink to their cells'
    minimum, which is 0 for text (tg-c min-width: 0, headers clip) but, for
-   gauge cells, the padding, the bar's 3em minimum, the gap and tgp-gw-N:
-   5.5em + 0.6em a value character. */
+   gauge cells, the 20px padding, the bar's 3em minimum, the 8px gap and
+   tgp-gw-N. */
 .tgp-table .tg-h { min-width: 0; }
 .tgp-table .tg-cols-1 { grid-template-columns: repeat(1, minmax(auto, max-content)); }
 .tgp-table .tg-cols-2 { grid-template-columns: repeat(2, minmax(auto, max-content)); }

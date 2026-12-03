@@ -237,23 +237,25 @@ for _, version in S.VERSIONS do
 			expect(meter.p.label).toBeNil()
 			-- valueDisplayMode text: the value in the plain text color.
 			local value = gauges[1].c[2]
-			expect(value.p.class).toBe("tgp-gc-v tgp-gw-4")
+			expect(value.p.class).toBe("tgp-gc-v tgp-gw-10")
 			expect(value.c[1].p.spans[1]).toEqual({ t = "100%" })
 		end)
 
 		-- getAlignmentFactor: every value box of a gauge column is as wide as
-		-- the column's longest value ("100%", "58.0%"), and the column's
-		-- cells claim that room plus the bar's minimum, so a narrow pane
-		-- squeezes the text columns instead of cutting the value to "10".
+		-- the column's longest value as the cell font draws it ("100%" is
+		-- 36.4 px and "58.0%" 42.0 px in Geist 14 px tracked 0.3 px: 10 and
+		-- 11 steps of 4 px), and the column's cells claim that room plus the
+		-- bar's minimum, so a narrow pane squeezes the text columns instead of
+		-- cutting the value to "10".
 		it("reserves the column's longest value in gauge cells", function()
 			local panel, frames = cells(version, 1)
 			local tbl = Table.build(panel, frames, env, OPTS)
-			expect(tbl.columns[col(tbl, "Charge")].value_width).toBe(4)
-			expect(tbl.columns[col(tbl, "Load")].value_width).toBe(5)
+			expect(tbl.columns[col(tbl, "Charge")].value_width).toBe(10)
+			expect(tbl.columns[col(tbl, "Load")].value_width).toBe(11)
 			expect(tbl.columns[col(tbl, "Device")].value_width).toBeNil()
 			local node = Table.view(panel, frames, env, OPTS)
 			local load = S.findAll(node, function(n)
-				return n.p and n.p.class == "tgp-gc-v tgp-gw-5"
+				return n.p and n.p.class == "tgp-gc-v tgp-gw-11"
 			end)
 			expect(#load).toBe(5)
 		end)
@@ -265,7 +267,7 @@ for _, version in S.VERSIONS do
 			local tbl = Table.build(panel, frames, env, OPTS)
 			expect(heads(tbl)).toEqual({ "device_id", "Device", "Site", "Charge", "Device 2", "AC lost" })
 			local charge = tbl.columns[col(tbl, "Charge")]
-			expect(charge.value_width).toBe(4)
+			expect(charge.value_width).toBe(10)
 			expect(column(tbl, "Charge")).toEqual({ "100%", "83%", "52%", "21%", "5%" })
 		end)
 
@@ -316,7 +318,7 @@ for _, version in S.VERSIONS do
 			expect(gauges[3].c[2]).toBeNil()
 			-- valueDisplayMode hidden reserves no value room.
 			expect(tbl.columns[col(tbl, "Hidden")].value_width).toBe(0)
-			expect(tbl.columns[col(tbl, "MTTR")].value_width).toBe(7)
+			expect(tbl.columns[col(tbl, "MTTR")].value_width).toBe(14)
 		end)
 
 		-- Panel 3: pill tags, markdown notes, a json-view payload, color-text
