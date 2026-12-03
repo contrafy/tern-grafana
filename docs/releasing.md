@@ -84,8 +84,8 @@ Dashboards and links
 
 Alerts and ops
 
-- [ ] "Grafana: Alerts": firing alerts grouped; `v` rules with the failing rule; status segment (status bar on)
-      shows the firing count and opens the inbox.
+- [ ] "Grafana: Alerts": firing alerts grouped; `v` rules with the failing rule; status segment (widget bar's
+      "Plugin segments" widget placed) shows the firing count and opens the inbox.
 - [ ] `s` on an alert, comment, `S`, `y`: the silence appears in Alertmanager; `x` and `y` in the list expire it.
 - [ ] "Grafana: Ops": targets (one down), cardinality, info.
 
@@ -93,7 +93,7 @@ Logs, traces, watches and deploys
 
 - [ ] "Grafana: Logs" on `{job="loggen"}`: level chips, `t` tail, `T` on a line with a trace id opens the trace.
 - [ ] "Grafana: Traces": search, waterfall, `L` opens the span's logs.
-- [ ] A watch in the config fires into the status line and toasts.
+- [ ] A watch in the config fires into the status segment and toasts.
 - [ ] With `annotations.enabled`, a fake `helm upgrade` opens the approve block; Once posts an annotation visible in
       Grafana.
 

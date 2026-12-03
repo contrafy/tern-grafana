@@ -9,8 +9,8 @@ Two blocks and a status segment bring [Grafana IRM](https://grafana.com/docs/gra
 - **Grafana: Incidents** (`tern-grafana.incidents`): open incidents with severity, status and how long they have been
   open, and one incident's detail with roles and timeline. Actions: declare an incident, change its status or
   severity, add a note.
-- The status line shows `IRM: 2 alert groups, 1 incident` while something is open, and `you are on call until 22:00`
-  first while you are (`irm.user`); clicking it opens On-call.
+- The status segment (widget bar, **Plugin segments** widget) shows `IRM: 2 alert groups, 1 incident` while something
+  is open, and `you are on call until 22:00` first while you are (`irm.user`); clicking it opens On-call.
 
 ## Setup
 

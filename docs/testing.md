@@ -126,7 +126,7 @@ is independent of the others and of their order, and leaves nothing behind:
 | `07-lenses` | `promtool query instant`, `amtool alert query`, `logcli query` and `curl .../api/v1/query` claimed and rendered natively |
 | `08-logs` | Logs block on `{job="loggen"}`: level chips and colored lines; the error chip filters to `level="error"` |
 | `09-trace` | Trace search lists generated traces; `enter` opens a waterfall with one row per span |
-| `10-watches` | The configured watch fires into the status line; clicking it opens its query |
+| `10-watches` | The configured watch fires into the status segment (widget bar); clicking it opens its query |
 | `11-annotations` | Fake `helm upgrade` opens the approve block with the annotation preview; Dismiss posts nothing (checked on Grafana) |
 | `12-links` | A clicked Grafana 12 `/d/` URL opens the Dashboard block with the URL's range; `/d-solo/` opens the Panel block |
 

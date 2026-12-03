@@ -37,8 +37,9 @@ plugin/
   window.luau              window half entry: requires the *_window modules below
   links_window.luau        route.link (tern-grafana:// and Grafana URLs)
   commands_window.luau     palette commands
-  alerts_window.luau       the one status formatter (alerts, IRM and watches segments) and its 5 s timer
-  watches_window.luau      watch toasts; carly_window.luau: Carly exports and context;
+  alerts_window.luau       the one status formatter (alerts, IRM and watches segments), alert and watch toasts,
+                           and the 1 s timer of lib/alerts/status_cycle; watches_window.luau: "Grafana: Watches";
+                           carly_window.luau: Carly exports and context;
                            investigate_window.luau: agent handoff; visibility_window.luau: visible panes to kv
   tern-grafana.css         styles, including chart series classes bound to theme variables
   lib/
@@ -283,12 +284,17 @@ program, and block args and saved state are written to the daemon's state file, 
 query results beyond small summaries.
 
 Toasts come from the window half (its timers receive a `cx`) or from a live block's `cx`; host timers have no `cx`.
-The status segment reads the kv summary (well under the 4 ms formatter budget) and a window timer calls
-`tern.chrome.refresh()` only when the summary changed. Tern keeps one status formatter per plugin (a second
-`tern.chrome.status` registration replaces the first), so `plugin/alerts_window.luau` owns the formatter and appends
-every other feature's segments (watches and IRM today); new segments must be appended there, and its change
-signature must cover them. Host `command_finished` carries `line`, `pane`, `status` and `took_ms` but no `cwd`, so
-the host pairs it with the `cwd` from `command_started` per pane.
+A window timer reads one kv summary per 1 s tick, round robin over the alerts, IRM and watches summaries and the two
+toast records (`lib/alerts/status_cycle.luau`), rebuilds the segments and calls `tern.chrome.refresh()` only when
+they changed; the formatter returns the last built segments without calling into Tern. Tern counts native calls and
+waits for the CPU against each call's wall-time cap, and on a busy machine one kv read can wait hundreds of ms, so
+no window call makes more than one kv read (docs/sdk-capability-matrix.md, Tern 0.9.33 re-verification). Since Tern
+0.9.33 the segments show in the widget bar's "Plugin segments" widget, which users place themselves. Tern keeps one
+status formatter per plugin (a second `tern.chrome.status` registration replaces the first), so
+`plugin/alerts_window.luau` owns the formatter and the cycle appends every other feature's segments (watches and IRM
+today); new segments must be added to the cycle, whose signature covers them. Carly's context provider (4 ms) reads
+the alerts summary the cycle last read. Host `command_finished` carries `line`, `pane`, `status` and `took_ms` but
+no `cwd`, so the host pairs it with the `cwd` from `command_started` per pane.
 
 ## Window load budget
 
@@ -305,9 +311,10 @@ reporting `load exceeded 50 ms` under load. Rules:
 - `plugin/*_window.luau` require at the top only what registration itself needs (small constant tables such as
   `lib/carly/specs`, type-only modules); everything else is required inside the handler that uses it (route,
   command, timer, event, Carly export or context). A cached `require` costs a table lookup.
-- Chrome formatters (4 ms budget) never require: `alerts_window` loads the segment stack in `tern.timer(0, ...)`
-  ticks right after the entry, one group per tick (alerts, IRM, watches; the watches group is the largest at about
-  11 ms), and its formatter shows nothing until the last group loaded and refreshed the chrome.
+- Chrome formatters and Carly's context provider (4 ms budget) never require: `alerts_window` loads the segment
+  stack in `tern.timer(0, ...)` ticks right after the entry, one group per tick (alerts, IRM and the cycle, watches;
+  the watches group is the largest at about 11 ms), and its formatter shows nothing until the cycle's first tick;
+  `carly_window` loads `lib/carly/context` in a timer of its own.
 - Nothing at load parses config or JSON or reads kv; the first link reads and caches the config.
 
 `make window-load` (`scripts/check-window-load.sh`, part of `make check`) follows the top-level requires from

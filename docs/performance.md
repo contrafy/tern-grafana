@@ -1,8 +1,10 @@
 # Performance: Tern's image cache
 
 Charts reach Tern as SVG (or PNG) bytes sent with `cx:blob`; Tern writes every distinct image to
-`~/Library/Caches/Tern/blobs/<sha256>`. Tern 0.9.13 and 0.9.16 trim that directory to 1 GiB, least recently used first, when
-its daemon starts; while the daemon runs it removes nothing, also not when an image is replaced or a block closes
+`~/Library/Caches/Tern/blobs/<sha256>`. Tern 0.9.13, 0.9.16 and 0.9.33 trim that directory to 1 GiB, least recently
+used first, when its daemon starts (re-checked on 0.9.33 in docs/sdk-capability-matrix.md, where a dashboard behind
+another tab also still made no new blobs); while the daemon runs it removes nothing, also not when an image is
+replaced or a block closes
 (measured below; Tern 0.8.3 never removed a file at all). So every redraw that produces new bytes
 costs disk until the next daemon start. This page records how fast the cache grew in a long session, what the plugin
 does about it, and what it cannot do (an upstream issue draft is in

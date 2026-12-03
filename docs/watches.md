@@ -3,7 +3,7 @@
 Personal PromQL alerts that Tern evaluates itself, for checks you do not want to
 deploy as alerting rules on a server. The host half polls each watch on its own
 interval, tracks it through `ok`, `pending` and `firing` the way a Prometheus
-alerting rule's `for` does, shows firing watches in the status line and toasts
+alerting rule's `for` does, shows firing watches in Tern's widget bar and toasts
 when a watch starts firing or resolves.
 
 ## Configuration
@@ -30,7 +30,7 @@ when a watch starts firing or resolves.
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `name` | string, required | | Unique name, at most 64 characters; shown in toasts and the status line. |
+| `name` | string, required | | Unique name, at most 64 characters; shown in toasts and the status segment. |
 | `context` | string | host default | Context the query runs in. Without it the host's default context (see docs/hosts.md, then `default_context`) applies at each poll. |
 | `expr` | string, required | | PromQL instant query. |
 | `op` | string, required | | One of `>`, `>=`, `<`, `<=`, `==`, `!=`. |
@@ -56,14 +56,15 @@ the problem logged with its path (for example `watches[2].op`); the others still
 - Changing a watch's context, expression, operator, threshold or `for` starts it
   over; a host restart resumes recent state from kv without re-announcing.
 
-## Status line and toasts
+## Status segment and toasts
 
 The segment shows `watch <name>` when one watch fires, `<n> watches` when several
 do (toned by the worst severity), `<n> pending` (muted) while watches are only
 pending, and nothing while all are ok. `?` marks failing evaluations or a poller
 that stopped. Clicking it (or the palette command "Grafana: Watches") opens the
-most urgent watch's query in a Query block. It is shown only while Tern's status
-bar is on.
+most urgent watch's query in a Query block. It shows in the widget bar's
+**Plugin segments** widget, which Tern (0.9.33 and later) does not place by
+default: add it with the palette's **Edit widgets…**.
 
 Every window toasts a watch that starts firing and a firing watch that resolves,
 once across all windows. Pending is not announced. Transitions that happened while
