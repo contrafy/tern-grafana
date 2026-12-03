@@ -161,6 +161,27 @@ local function timezoneCases(): { Case }
 				end)
 			)
 		end
+		-- Grafana 13 with table.autoColumnWidths: every auto column sized
+		-- from up to 100 sampled cells and its header (content-aware widths).
+		local o = {
+			key = "p",
+			from_ms = TO - N * 60000,
+			to_ms = TO,
+			width = W,
+			height = 300,
+			source = panel,
+			offset_min = 0,
+			features = { ["table.autoColumnWidths"] = true },
+		}
+		Bench.put(
+			m,
+			"render_auto_widths",
+			Bench.sample(opts.warmup, opts.iters, function()
+				return nil
+			end, function()
+				render(panel, frames, e, o)
+			end)
+		)
 		return m
 	end
 	local function seriesCase(opts: any): { [string]: any }?
@@ -298,7 +319,8 @@ local function zabbixCase(opts: any): { [string]: any }?
 		return nil
 	end
 	local Z = require("../../lib/zabbix")
-	local panel = Z.panel(VERSION, 7)
+	local c = Z.case(VERSION, "70")
+	local panel = Z.panel(c, 7)
 	local m: { [string]: any } = {}
 	Bench.put(
 		m,
@@ -306,10 +328,10 @@ local function zabbixCase(opts: any): { [string]: any }?
 		Bench.sample(opts.warmup, opts.iters, function()
 			return nil
 		end, function()
-			Z.run(VERSION, panel.targets)
+			Z.run(c, panel.targets)
 		end)
 	)
-	local recorded = Z.run(VERSION, panel.targets).data.frames
+	local recorded = Z.run(c, panel.targets).data.frames
 	local PROBLEMS = 500
 	local templates: { any } = {}
 	for _, f in recorded do

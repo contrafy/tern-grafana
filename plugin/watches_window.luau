@@ -1,15 +1,13 @@
 --!strict
--- Window glue for threshold watches: the status-line segments (from the kv
--- summary watches_poll_host writes; alerts_window's formatter shows them,
--- since Tern keeps one status formatter per plugin, and refreshes the chrome
--- when they change), `check` (on alerts_window's timer) toasting transitions
--- (decisions in lib/watches/toasts.luau, deduped across windows through kv), and the
--- "Grafana: Watches" palette command, which is also what clicking the
--- segment runs: it opens the most urgent watch's query.
+-- Window glue for threshold watches: the "Grafana: Watches" palette command,
+-- which is also what clicking the watches status segment runs: it opens the
+-- most urgent watch's query. The segments and the transition toasts are
+-- alerts_window's (Tern keeps one status formatter per plugin;
+-- lib/alerts/status_cycle.luau reads the kv summary watches_poll_host writes).
 --
 -- The watches stack loads through `load`, which alerts_window's warm-up
--- timer calls, or on the first command or toast check; never with the
--- window entry (50 ms load budget, docs/architecture.md).
+-- timer calls, or on the first command; never with the window entry (50 ms
+-- load budget, docs/architecture.md).
 
 local M = {}
 
@@ -17,12 +15,12 @@ M.COMMAND_ID = "watches"
 M.QUERY_BLOCK = "tern-grafana.query"
 -- lib/watches/segment.luau ICON; a literal so the command needs no lib module.
 M.ICON = "eye"
-type Stack = { Poll: any, Segment: any, Toasts: any }
+export type Stack = { Poll: any, Segment: any, Toasts: any }
 
 local stack: Stack? = nil
 
--- Loads the watches stack (once) and returns lib/watches/segment.
-function M.load(): any
+-- Loads the watches stack (once).
+function M.load(): Stack
 	if stack == nil then
 		stack = {
 			Poll = require("./lib/watches/poll"),
@@ -30,11 +28,7 @@ function M.load(): any
 			Toasts = require("./lib/watches/toasts"),
 		}
 	end
-	return (stack :: Stack).Segment
-end
-
-local function nowMs(): number
-	return os.time() * 1000
+	return stack :: Stack
 end
 
 local function summary(t: any, s: Stack): any
@@ -42,19 +36,8 @@ local function summary(t: any, s: Stack): any
 	return if ok then raw else nil
 end
 
--- The watches segments for the status line; nil adds none, also before
--- `load` ran (the formatter never loads modules).
-function M.segments(t: any): { any }?
-	local s = stack
-	if s == nil then
-		return nil
-	end
-	return s.Segment.segments(summary(t, s), nowMs())
-end
-
 local function open(t: any, cx: any)
-	M.load()
-	local s = stack :: Stack
+	local s = M.load()
 	local raw = summary(t, s)
 	local entry = s.Segment.focus(raw)
 	if entry == nil then
@@ -68,25 +51,6 @@ local function open(t: any, cx: any)
 	end
 	local Scheme = require("./lib/links/scheme")
 	cx:new_block(M.QUERY_BLOCK, { Scheme.encode(s.Segment.link(entry) :: any) }, "beside")
-end
-
--- Records before toasting, so a second window finds the transition announced.
-function M.check(t: any, cx: any)
-	M.load()
-	local s = stack :: Stack
-	local okNotified, notified = pcall(t.kv.get, s.Toasts.KEY)
-	if not okNotified then
-		return
-	end
-	local record, toasts = s.Toasts.check(summary(t, s), notified, nowMs())
-	if record then
-		t.kv.set(s.Toasts.KEY, record)
-	end
-	if cx then
-		for _, toast in toasts do
-			cx:toast(toast.level, toast.text, toast.sub)
-		end
-	end
 end
 
 function M.register(t: any)

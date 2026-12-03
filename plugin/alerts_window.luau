@@ -1,18 +1,21 @@
 --!strict
--- Window glue for alerts: the status-line segment (from the kv summary the
--- host poller writes), a timer that refreshes the chrome only when the
--- segments would change and shows toasts for newly firing alerts (opt-in;
--- decisions in lib/alerts/toasts.luau), and the "Grafana: Alerts" palette
--- command, which is also what clicking the segment runs. Status segments
--- only show while the user's status bar is on. Tern keeps one status
--- formatter per plugin, so this one also shows the watches segment
--- (watches_window) and the IRM segment (irm_poll_host's kv summary); the
--- signature covers all of them, so any change refreshes.
+-- Window glue for alerts: the status segments (from the kv summaries the
+-- host pollers write), toasts for newly firing alerts and watch transitions
+-- (opt-in; decisions in lib/alerts/toasts.luau and lib/watches/toasts.luau),
+-- and the "Grafana: Alerts" palette command, which is also what clicking the
+-- segment runs. Tern keeps one status formatter per plugin, so this one also
+-- shows the watches segment and the IRM segment (irm_poll_host's kv
+-- summary). Segments only show where the user placed the widget bar's
+-- "Plugin segments" widget.
 --
--- The segment stack loads in timer callbacks right after the window entry,
--- one group per tick, never with the entry (50 ms load budget) nor in the
--- formatter (4 ms budget): until it is loaded the formatter shows nothing
--- and the last group's tick refreshes the chrome (docs/architecture.md).
+-- A timer reads one kv key per tick and rebuilds the segments
+-- (lib/alerts/status_cycle.luau); the formatter only returns them, so
+-- neither call makes more than one or two native calls, which a busy
+-- machine can each stall for hundreds of ms against the call's wall-time
+-- cap. The segment stack loads in timer callbacks right after the window
+-- entry, one group per tick, never with the entry (50 ms load budget) nor in
+-- the formatter (4 ms budget): until it is loaded the formatter shows nothing
+-- (docs/architecture.md).
 
 local WatchesWindow = require("./watches_window")
 
@@ -22,8 +25,6 @@ M.COMMAND_ID = "alerts"
 M.BLOCK = "tern-grafana.alerts"
 -- lib/alerts/segment.luau ICON; a literal so the command needs no lib module.
 M.ICON = "flame"
--- How often the window re-reads the kv summary.
-M.CHECK_MS = 5000
 
 -- Minutes east of UTC here now (the IRM segment shows shift ends in local
 -- time): the UTC wall fields read back as local time differ by the offset.
@@ -34,12 +35,8 @@ local function localOffsetMin(seconds: number): number
 end
 
 type Stack = {
-	Segment: any,
-	Summary: any,
-	Toasts: any,
-	IrmSegment: any,
-	IrmSummary: any,
-	WatchSegment: any,
+	Cycle: any,
+	Sources: any,
 }
 
 -- Nil until every group below is loaded.
@@ -56,27 +53,25 @@ local GROUPS: { () -> () } = {
 	function()
 		partial.IrmSegment = require("./lib/irm/segment")
 		partial.IrmSummary = require("./lib/irm/summary")
+		partial.Cycle = require("./lib/alerts/status_cycle")
 	end,
 	function()
-		partial.WatchSegment = WatchesWindow.load()
-		stack = partial :: any
+		local watches = WatchesWindow.load()
+		partial.WatchSegment = watches.Segment
+		partial.WatchPoll = watches.Poll
+		partial.WatchToasts = watches.Toasts
+		stack = { Cycle = partial.Cycle, Sources = partial }
 	end,
 }
 
--- Formatter reuses segments of the same os.time() second.
-local cached: { any }? = nil
-local cachedAt: number? = nil
+-- The lib/alerts/status_cycle state; nil until the stack is loaded.
+local cycle: any = nil
 
-local function current(t: any, s: Stack): { any }?
-	local seconds = os.time()
-	local now = seconds * 1000
-	local ok, raw = pcall(t.kv.get, s.Summary.KEY)
-	local alerts = if ok then s.Segment.segments(raw, now) else nil
-	local okIrm, irmRaw = pcall(t.kv.get, s.IrmSummary.KEY)
-	local irm = if okIrm then s.IrmSegment.segments(irmRaw, now, localOffsetMin(seconds)) else nil
-	local watches = WatchesWindow.segments(t)
-	cached, cachedAt = s.WatchSegment.append(s.WatchSegment.append(alerts, watches), irm), seconds
-	return cached
+-- The alerts summary as the status cycle last read it from kv (nil before
+-- the first read), for callers that must not call into Tern themselves
+-- (Carly's 4 ms context provider).
+function M.alertsSummary(): any
+	return if cycle then cycle.raws.alerts else nil
 end
 
 function M.register(t: any)
@@ -91,49 +86,34 @@ function M.register(t: any)
 	})
 
 	t.chrome.status(function(_pane: any): { any }?
-		local s = stack
-		if s == nil then
-			return nil
-		end
-		if cachedAt == os.time() then
-			return cached
-		end
-		return current(t, s)
+		return if cycle then cycle.segments else nil
 	end)
 
-	-- Records before toasting, so a second window finds the poll announced.
-	local function announce(s: Stack, cx: any)
-		local okSummary, summary = pcall(t.kv.get, s.Summary.KEY)
-		local okNotified, notified = pcall(t.kv.get, s.Toasts.KEY)
-		if not okSummary or not okNotified then
-			return
-		end
-		local record, toasts = s.Toasts.check(summary, notified)
-		if record then
-			t.kv.set(s.Toasts.KEY, record)
-		end
-		if cx then
-			for _, toast in toasts do
-				cx:toast(toast.level, toast.text, toast.sub)
+	local function tick(cx: any)
+		local s = stack :: Stack
+		local ok, err = pcall(function()
+			local Cycle = s.Cycle
+			local _, key = Cycle.due(cycle, s.Sources)
+			local okRaw, raw = pcall(t.kv.get, key)
+			local seconds = os.time()
+			local offset = if Cycle.needsOffset(cycle) then localOffsetMin(seconds) else nil
+			local out = Cycle.advance(cycle, s.Sources, if okRaw then raw else nil, seconds * 1000, offset)
+			if out.record_key then
+				t.kv.set(out.record_key, out.record)
 			end
-		end
-	end
-
-	local shown: string? = nil
-	local function check(cx: any)
-		local s = stack
-		if s ~= nil then
-			pcall(function()
-				local sig = s.Segment.signature(current(t, s))
-				if sig ~= shown then
-					shown = sig
-					t.chrome.refresh()
+			if cx then
+				for _, toast in out.toasts do
+					cx:toast(toast.level, toast.text, toast.sub)
 				end
-			end)
-			pcall(announce, s, cx)
+			end
+			if out.changed then
+				t.chrome.refresh()
+			end
+		end)
+		if not ok then
+			pcall(t.log.warn, "tern-grafana status segments failed", tostring(err))
 		end
-		pcall(WatchesWindow.check, t, cx)
-		t.timer(M.CHECK_MS, check)
+		t.timer(s.Cycle.delay(cycle), tick)
 	end
 
 	local function warm(i: number)
@@ -147,15 +127,11 @@ function M.register(t: any)
 				warm(i + 1)
 				return
 			end
-			local s = stack :: Stack
-			pcall(function()
-				shown = s.Segment.signature(current(t, s))
-			end)
-			pcall(t.chrome.refresh)
+			cycle = (stack :: Stack).Cycle.new()
+			t.timer(0, tick)
 		end)
 	end
 	warm(1)
-	t.timer(M.CHECK_MS, check)
 end
 
 return M

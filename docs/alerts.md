@@ -1,6 +1,6 @@
 # Alerts
 
-Tern Grafana shows the alerts of a context in an inbox block and a firing count in Tern's status line.
+Tern Grafana shows the alerts of a context in an inbox block and a firing count in Tern's widget bar.
 
 ## Where alerts come from
 
@@ -160,14 +160,14 @@ details.
 ## Status segment
 
 A background poll reads the alerts of every context in `alerts.contexts` (default: `default_context`) every
-`alerts.poll_s` seconds and writes a small summary to the plugin's kv store. The status line shows one segment per
+`alerts.poll_s` seconds and writes a small summary to the plugin's kv store. Tern's widget bar shows one segment per
 context with firing alerts (`3 firing`, or `prod 3` when several contexts are polled), toned by the worst firing
 severity: critical and error red, warning amber, info blue, no severity muted. With nothing firing it shows a muted
 `alerts 0`. A `?` means the last poll of that context failed (the last known count stays) or the poll stopped
 updating. Clicking a segment opens the inbox.
 
-Status segments only show while Tern's status bar is on (toggle it with the `status_bar` action). The inbox works
-without it.
+Status segments show in the widget bar's **Plugin segments** widget, which Tern (0.9.33 and later) does not place by
+default: open the palette's **Edit widgets…** and add **Plugin segments** to the bar. The inbox works without it.
 
 The kv summary (`tern-grafana.alerts.summary`) holds only counts, severities, context names, error kinds and alert
 fingerprints (label hashes, at most 64 per context). It never holds labels, annotations, URLs, server messages or

@@ -15,7 +15,7 @@ browser pane.
 - **Open a Grafana link** (`/d/`, `/d-solo/`, `/explore`, alert pages) and get
   the native block instead of a browser.
 - **Triage alerts** from Grafana unified alerting, Alertmanager or Prometheus;
-  firing counts in the status line.
+  firing counts in Tern's widget bar.
 - **Silence an alert** prefilled from its labels, with a preview of what it
   covers. Nothing is written until you confirm.
 - **Handle on-call and incidents** from Grafana IRM: acknowledge or resolve
@@ -157,9 +157,11 @@ Details: [Compatibility report](docs/compat.md).
 
 **Grafana: Alerts** opens the inbox: firing, pending and silenced alerts from
 Grafana unified alerting, Alertmanager v2 or Prometheus, grouped by labels,
-with runbook and dashboard links from annotations. A status-line segment shows
+with runbook and dashboard links from annotations. A status segment shows
 firing counts per polled context, toned by the worst severity; clicking it
-opens the inbox. With `alerts.toasts` on, newly firing alerts raise a toast.
+opens the inbox. Segments show in the widget bar's **Plugin segments** widget,
+which Tern does not place by default: add it with the palette's
+**Edit widgets…**. With `alerts.toasts` on, newly firing alerts raise a toast.
 
 | Inbox | Rules (`v`) |
 | --- | --- |
@@ -199,9 +201,9 @@ Acknowledge, unacknowledge, resolve, unresolve and silence (with a duration),
 and declaring an incident, changing its status or severity or adding a note,
 are staged first: the confirmation panel says what changes, that incident hooks
 may notify people, and that IRM records the action under the service account.
-Only `y` or **Confirm** sends it. The status line shows `IRM: 2 alert groups,
+Only `y` or **Confirm** sends it. The status segment shows `IRM: 2 alert groups,
 1 incident` while something is open. Set `irm.user` to your OnCall email and
-the block marks you in each schedule and the status line says
+the block marks you in each schedule and the segment says
 `IRM: you are on call until 22:00`.
 
 | Alert groups | Schedules (`tab`) |
@@ -394,7 +396,7 @@ Details: [Carly](docs/carly.md), [Investigate](docs/investigate.md).
 ## Watches and per-host contexts
 
 `watches` are personal PromQL alerts Tern evaluates itself, with `for` and a
-severity: firing watches show in the status line and toast when they start
+severity: firing watches show in the status segment and toast when they start
 firing or resolve; **Grafana: Watches** opens the most urgent one's query.
 `hosts` picks the default context per machine, so one config file serves a
 laptop and remote hosts.
@@ -426,8 +428,11 @@ Links under a configured Grafana base URL open natively:
 | anything else | Tern browser pane |
 
 Plugin links (`tern-grafana://query`, `dashboard`, `panel`, `logs`,
-`alerts?view=rules`) work from any terminal output or note. Links never carry
-credentials.
+`alerts?view=rules`) open wherever Tern hands a URL to plugin routes: links in
+Tern Grafana's own views, and links other plugins open. In terminal output Tern
+0.9.33 only makes http(s) URLs clickable, so print the Grafana URL there (the
+table above); a `tern-grafana://` link in a shell is plain text. Links never
+carry credentials.
 
 ## Install
 
@@ -484,7 +489,7 @@ problem reported with its JSON path ([configuration](docs/configuration.md),
 
 ![Settings block testing endpoints](docs/screenshots/settings-tests.png)
 
-Tested with Tern 0.9.16 on macOS; Tern on Linux and remote hosts is not
+Tested with Tern 0.9.33 on macOS; Tern on Linux and remote hosts is not
 verified yet (see [Features](#features)).
 
 To remove: `tern plugin remove tern-grafana`.
@@ -561,14 +566,14 @@ v1.0 is when every row reads done. Release history: [CHANGELOG.md](CHANGELOG.md)
 | Auto-refresh pauses in background tabs; identical data is not redrawn | done |
 | **Alerts and silences** | |
 | Inbox: Grafana unified alerting, Alertmanager v2, Prometheus | done |
-| Status-line firing counts; opt-in toasts | done |
+| Status segment firing counts; opt-in toasts | done |
 | Alerting and recording rules with health and last error | done |
 | Create silence with preview and confirm; list, expire | done |
 | **On-call and incidents (Grafana IRM)** | |
 | OnCall alert groups and schedules; who is on call, including you | done |
 | Acknowledge, resolve, silence alert groups with confirmation | done |
 | Incidents with timeline; declare, status, severity, note with confirmation | done |
-| Status-line IRM segment | done |
+| IRM status segment | done |
 | **Logs and traces** | |
 | Loki logs: LogQL suggestions, level colors, volume bars, tail | done |
 | Label, metadata and parsed-field chips that filter the query | done |

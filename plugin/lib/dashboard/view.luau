@@ -65,12 +65,12 @@ function M.heightLines(h: number): number
 	return math.max(4, math.floor(px / M.LINE_PX))
 end
 
--- The card body's height in px under the card's height cap (heightLines),
--- below the head and the chip line when the card has them. `flush`: a
--- panel whose plugin calls PanelPlugin.setNoPadding() (PanelChrome padding
--- none): the box less the border and the head and chip lines only
--- (dashboard.css tg-flush pulls the body over the card's padding).
-function M.cardHeight(h: number, chips: boolean, head: boolean, transparent: boolean?, flush: boolean?): number
+-- The card body's height in px in a card `px` tall, below the head and the
+-- chip line when the card has them. `flush`: a panel whose plugin calls
+-- PanelPlugin.setNoPadding() (PanelChrome padding none): the box less the
+-- border and the head and chip lines only (dashboard.css tg-flush pulls the
+-- body over the card's padding).
+function M.bodyHeight(px: number, chips: boolean, head: boolean, transparent: boolean?, flush: boolean?): number
 	local chrome: number
 	if transparent then
 		local line = M.LINE_PX + M.PLAIN_GAP_PX
@@ -83,7 +83,41 @@ function M.cardHeight(h: number, chips: boolean, head: boolean, transparent: boo
 	else
 		chrome = M.CARD_CHROME_PX - (if head then 0 else M.LINE_PX) + (if chips then M.CHIP_LINE_PX else 0)
 	end
-	return math.max(M.heightLines(h) * M.LINE_PX - chrome, 0)
+	return math.max(px - chrome, 0)
+end
+
+-- The card body's height in px under a grid card's height cap (heightLines).
+function M.cardHeight(h: number, chips: boolean, head: boolean, transparent: boolean?, flush: boolean?): number
+	return M.bodyHeight(M.heightLines(h) * M.LINE_PX, chips, head, transparent, flush)
+end
+
+-- A terminal cell's height in px (cx.rows counts them).
+M.CELL_H_PX = 16.5
+-- The expanded view around its card, px, measured on Tern 0.9.33: the
+-- pane's 5 px padding above and below, the dashboard's title line (17 px),
+-- the 15 px gaps around the card and the hint line (17 px), less the part
+-- of a cell cx.rows leaves out.
+M.EXPANDED_CHROME_PX = 66
+-- The dashboard's chip line (variables, layers, links) under its title.
+M.HEADER_CHIPS_PX = 24
+-- The smallest expanded card, px.
+M.EXPANDED_MIN_PX = 120
+-- The card's side padding and the gap under the expanded card's description, px.
+M.CARD_PAD_PX = 12
+M.DESC_GAP_PX = 4
+
+-- The expanded card's height in px: Grafana's viewPanel gives the panel
+-- the page's height below the dashboard controls, so the card fills the
+-- pane below the dashboard's header (`chips`: it has a chip line) and above
+-- the hint line. nil while the pane's size is unknown (Core.designWidth's
+-- default 80x24).
+function M.expandedHeight(env: Env, chips: boolean): number?
+	local cols, rows = env.cols, env.rows
+	if rows == nil or rows <= 0 or (cols == 80 and rows == 24) then
+		return nil
+	end
+	local px = rows * M.CELL_H_PX - M.EXPANDED_CHROME_PX - (if chips then M.HEADER_CHIPS_PX else 0)
+	return math.max(math.floor(px), M.EXPANDED_MIN_PX)
 end
 
 M.SOLO_HINT = "left/right cursor  x exemplar  enter trace  1-9 [ ] - + range  r refresh  l labels  L logs  S sync  "
@@ -143,6 +177,8 @@ local FLUSH_ROLE = "tern-grafana.panel-body-flush"
 -- when the card draws a chip line (metaRow) and a head line above it.
 -- Query errors are a head icon (metaRow); their text shows in the body
 -- of the focused card and the expanded panel (`focused`, `single`).
+-- `boxH` and `bodyH`: the expanded card's height and its body's, px (nil:
+-- the grid card's, or the pane's size is unknown).
 local function nativeBody(
 	s: State,
 	inst: Repeat.Instance,
@@ -153,7 +189,9 @@ local function nativeBody(
 	chips: boolean,
 	head: boolean,
 	flush: boolean,
-	focused: boolean
+	focused: boolean,
+	boxH: number?,
+	bodyH: number?
 ): Node
 	local data = ps.data
 	local role = if flush then FLUSH_ROLE else BODY_ROLE
@@ -200,10 +238,13 @@ local function nativeBody(
 		and memo.extra_gen == ps.extra_gen
 		and memo.live == live
 		and memo.features == s.settings.features
+		and memo.version == s.settings.version
 		and memo.annotations == annotations
 		and memo.from_ms == (if pr then pr.from_ms else nil)
 		and memo.to_ms == (if pr then pr.to_ms else nil)
 		and memo.design == design
+		and memo.box_h == boxH
+		and memo.body_h == bodyH
 	then
 		for k, a in memo.assets do
 			assets[k] = a
@@ -214,10 +255,12 @@ local function nativeBody(
 	panelJson.title = title(s, inst)
 	local scope = State.panelScope(s, inst)
 	local pw, ph = RenderPng.gridSize(if single then 24 else inst.panel.grid.w, inst.panel.grid.h, design)
+	ph = boxH or ph
 	local json = inst.panel.json
-	-- An expanded panel is not height-capped.
+	-- An expanded panel is capped by the pane (bodyH), or not at all while
+	-- the pane's size is unknown.
 	local cardH = if single
-		then nil
+		then bodyH
 		else M.cardHeight(inst.panel.grid.h, chips, head, inst.panel.json.transparent == true, flush)
 	local d = s.dashboard
 	local ok, node, own = pcall(Registry.view, panelJson, data.frames, env, {
@@ -242,6 +285,7 @@ local function nativeBody(
 		),
 		base_url = Core.browserBase(s),
 		features = s.settings.features,
+		grafana_version = s.settings.version,
 		annotations = annotations,
 		show_labels = labels,
 		-- The panel JSON before the title was replaced: the registry's
@@ -287,10 +331,13 @@ local function nativeBody(
 		extra_gen = ps.extra_gen,
 		live = live,
 		features = s.settings.features,
+		version = s.settings.version,
 		annotations = annotations,
 		from_ms = if pr then pr.from_ms else nil,
 		to_ms = if pr then pr.to_ms else nil,
 		design = design,
+		box_h = boxH,
+		body_h = bodyH,
 		node = body,
 		assets = ownAssets,
 	}
@@ -427,14 +474,16 @@ local function metaRow(s: State, inst: Repeat.Instance, env: Env, single: boolea
 end
 
 -- `id` is the card's view id in a dashboard grid (nil for the expanded
--- panel): the head's `end` names its chip row by id.
+-- panel): the head's `end` names its chip row by id. `expandedH`: the
+-- expanded card's height in px (expandedHeight).
 local function panelCard(
 	s: State,
 	inst: Repeat.Instance,
 	env: Env,
 	assets: Assets.Assets,
 	single: boolean,
-	id: string?
+	id: string?,
+	expandedH: number?
 ): Node
 	local ps = s.panels[inst.key]
 	-- Empty for an untitled panel without time info or a ladder badge: no
@@ -466,6 +515,18 @@ local function panelCard(
 	local metaInHead = meta ~= nil and id ~= nil and not single and not transparent
 	local hasHead = name ~= "" or info ~= "" or metaInHead or alert ~= nil
 	local flush = ps ~= nil and ps.decision.mode == "native" and Registry.noPadding(inst.panel.json, env)
+	local desc = if single then description(s, inst) else nil
+	local bodyH: number? = nil
+	if expandedH then
+		-- The description's lines (mono cells across the card's inner width)
+		-- come out of the body; Grafana keeps it in the header's tooltip.
+		local descPx = 0
+		if desc then
+			local perLine = math.max(1, math.floor((Core.designWidth(env) - 2 * M.CARD_PAD_PX) / Core.CELL_PX))
+			descPx = math.ceil((utf8.len(desc) or #desc) / perLine) * M.LINE_PX + M.DESC_GAP_PX
+		end
+		bodyH = math.max(M.bodyHeight(expandedH, meta ~= nil, hasHead, transparent, flush) - descPx, M.LINE_PX * 4)
+	end
 	local body: Node
 	if ps == nil then
 		body = muted("Waiting", "wait")
@@ -480,7 +541,9 @@ local function panelCard(
 			meta ~= nil and not metaInHead,
 			hasHead,
 			flush,
-			s.focus == inst.key
+			s.focus == inst.key,
+			expandedH,
+			bodyH
 		)
 		-- Not on an untitled panel: a head line coming and going would shift it.
 		if ps.status == "loading" and ps.data and name ~= "" then
@@ -502,7 +565,6 @@ local function panelCard(
 	if meta then
 		table.insert(children, meta)
 	end
-	local desc = if single then description(s, inst) else nil
 	if desc then
 		table.insert(children, { k = "md", p = { key = "desc", text = desc } })
 	end
@@ -601,34 +663,64 @@ local function layoutNode(
 	return ui.col(children, props)
 end
 
--- A dropdown chip's caret (Grafana's angle-down).
-M.CARET = "▾"
+-- DashboardLinks' icons (Nerd Font, Material Design): a "link"'s icon key
+-- through LINK_ICON_MAP (external-link-alt, apps, question-circle,
+-- info-circle, bolt, file-alt, cloud), a dashboards dropdown's bars and a
+-- listed dashboard's apps.
+M.LINK_ICONS = {
+	["external link"] = M.LINK_GLYPH,
+	dashboard = utf8.char(0xF11D9),
+	question = utf8.char(0xF0625),
+	info = utf8.char(0xF02FD),
+	bolt = utf8.char(0xF140C),
+	doc = utf8.char(0xF09EE),
+	cloud = utf8.char(0xF0163),
+} :: { [string]: string }
+M.BARS_GLYPH = utf8.char(0xF035C)
+M.APPS_GLYPH = M.LINK_ICONS.dashboard
 
--- DashboardLinksControls after the variables: a "link" is a button, a
--- "dashboards" link a dropdown of its dashboards or a button per dashboard.
+-- DashboardLinksControls after the variables: a "link" is a button with
+-- its icon, a "dashboards" link a dropdown (bars before the title, no
+-- tooltip) of its dashboards or a button per dashboard (apps). Grafana's
+-- DashboardLinkButton puts a 16 px icon 8 px before the title; the
+-- dropdown's bars sit 4 px before it (dashboard.css tg-dash-dlink).
 local function linkChips(s: State, env: Env, chips: { Node })
-	local function chip(key: string, text: string, tooltip: string?, action: string)
+	local function chip(key: string, glyph: string?, text: string, tooltip: string?, action: string, bars: boolean?)
+		local c: { Node } = {}
+		if glyph then
+			table.insert(
+				c,
+				{ k = "el", p = { tag = "span", class = "tg-dash-icon" }, c = { ui.text({ ui.span(glyph, "icon") }) } }
+			)
+		end
+		if text ~= "" then
+			table.insert(c, ui.text({ ui.span(text, "strong") }))
+		end
 		table.insert(chips, {
 			k = "el",
-			p = { tag = "span", key = key, class = "tg-dash-var", title = tooltip, actions = { click = action } },
-			c = { ui.text({ ui.span(text, "strong") }) },
+			p = {
+				tag = "span",
+				key = key,
+				class = if bars then "tg-dash-var tg-dash-dlink tg-dash-bars" else "tg-dash-var tg-dash-dlink",
+				title = tooltip,
+				actions = { click = action },
+			},
+			c = c,
 		})
 	end
 	for i, l in State.dashboardLinks(s, env) do
 		if l.kind == "link" then
-			chip("dl." .. i, if l.title == "" then l.url else l.title, l.tooltip, "dl=" .. i)
+			local glyph = if l.icon then M.LINK_ICONS[l.icon :: string] else nil
+			-- An untitled link is its icon alone; without one, its URL.
+			local text = if l.title == "" and glyph == nil then l.url else l.title
+			chip("dl." .. i, glyph, text, l.tooltip, "dl=" .. i)
 		elseif l.dropdown then
-			chip(
-				"dl." .. i,
-				(if l.title == "" then "Dashboards" else l.title) .. " " .. M.CARET,
-				l.tooltip,
-				"dls=" .. i
-			)
+			chip("dl." .. i, M.BARS_GLYPH, l.title, nil, "dls=" .. i, true)
 		else
 			local hits = s.dash_hits[i]
 			if hits then
 				for n, h in hits do
-					chip(string.format("dl.%d.%d", i, n), h.title, l.tooltip, string.format("dl=%d:%d", i, n))
+					chip(string.format("dl.%d.%d", i, n), M.APPS_GLYPH, h.title, nil, string.format("dl=%d:%d", i, n))
 				end
 			end
 		end
@@ -868,7 +960,8 @@ function M.view(s: State, env: Env): (Effect.View, Assets.Assets)
 	elseif s.phase == "loading" or s.dashboard == nil then
 		table.insert(main, muted("Loading dashboard", "loading"))
 	else
-		table.insert(main, header(s, env))
+		local head = header(s, env)
+		table.insert(main, head)
 		if s.vars_error then
 			table.insert(main, errorText(s.vars_error :: string, "verr"))
 		end
@@ -881,7 +974,9 @@ function M.view(s: State, env: Env): (Effect.View, Assets.Assets)
 		elseif single then
 			local inst = if s.focus then Core.find(s, s.focus :: string) else nil
 			if inst then
-				table.insert(main, panelCard(s, inst, env, assets, true))
+				-- The header's chip line sits under its title line.
+				local chipLine = head.c ~= nil and #(head.c :: { Node }) > 1
+				table.insert(main, panelCard(s, inst, env, assets, true, nil, M.expandedHeight(env, chipLine)))
 			else
 				table.insert(main, muted("Panel not found on this dashboard", "missing"))
 			end

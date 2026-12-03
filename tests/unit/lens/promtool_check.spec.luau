@@ -2,15 +2,16 @@
 -- `promtool check rules|config` and `promtool test rules` gate rule and config
 -- changes in CI and before reloads; the lens must put every failure where it
 -- happened (file, line, rule) and never call a failing run green. Captures
--- come from both promtool generations: 3.x dropped the `Unit Testing:` file
--- header, so test verdicts must still land on the right files.
+-- come from three promtool generations: 2.53 heads test files with `Unit
+-- Testing:`, 3.0 to 3.15 print no header and 3.16 prints `Processing test
+-- file:`, so test verdicts must land on the right files either way.
 local Check = require("../../../plugin/lib/lens/promtool_check")
 local Fixtures = require("../../lib/fixtures")
 local S = require("./support")
 local t = require("../../lib/test")
 local describe, it, expect = t.describe, t.it, t.expect
 
-local VERSIONS = { "2.53.5", "3.15.0" }
+local VERSIONS = { "2.53.5", "3.15.0", "3.16.0" }
 local BAD = "/etc/prometheus/promtool/rules-bad.yml"
 local PASS = "/etc/prometheus/promtool/rules-test-pass.yml"
 local FAIL = "/etc/prometheus/promtool/rules-test-fail.yml"
@@ -194,23 +195,26 @@ end)
 describe("promtool test rules", function()
 	for _, version in VERSIONS do
 		describe(version, function()
-			it("names the passing file even without 3.x's header", function()
+			it("names the passing file with or without a header", function()
 				local r = report(capture(version, "test_rules_pass"))
 				expect(#r.files).toBe(1)
 				expect(r.files[1].path).toBe(PASS)
 				expect(r.files[1].verdict).toBe("ok")
+				-- The header (if any) is read, not reported as output the lens did not understand.
+				expect(r.unparsed).toBe(0)
 				expect(view(capture(version, "test_rules_pass")).p.tone).toBe("success")
 			end)
 
 			it("shows a failure with what was expected and what was got", function()
 				-- Both orders: stdout/stderr grouped and as written to the terminal.
-				for _, after in { nil :: number?, if version == "2.53.5" then 1 else 0 } do
+				for _, after in { nil :: number?, if version == "3.15.0" then 0 else 1 } do
 					local r = report(capture(version, "test_rules_fail", after))
 					expect(#r.files).toBe(1)
 					local f = r.files[1]
 					expect(f.path).toBe(FAIL)
 					expect(f.verdict).toBe("failed")
 					expect(#f.failures).toBe(1)
+					expect(r.unparsed).toBe(0)
 					expect(f.failures[1].title).toBe("alertname: TernTargetDown, time: 1m")
 					local detail = table.concat(f.failures[1].detail, "\n")
 					expect(S.contains(detail, "exp:[")).toBe(true)

@@ -35,7 +35,7 @@ under 40 KiB, see [architecture.md](architecture.md#window-load-budget)), `test-
   `<file> :: <describe> > <it>` contains the substring.
 - `make test` runs every spec twice: interpreted, as Tern on iOS and development builds run plugins, then with
   `luau --codegen`, as release Tern compiles every chunk to native code. The pinned `luau` (`scripts/bootstrap.sh`)
-  is the Luau release Tern embeds (0.740 in Tern 0.9.16), so the specs meet Tern's native-code compiler bugs: 0.740
+  is the Luau release Tern embeds (0.740 in Tern 0.9.33), so the specs meet Tern's native-code compiler bugs: 0.740
   compiles `for j = 0, n - 1 do table.insert(t, { a = j * 2, b = (j + 1) * 2, p = p }) end` into a loop that never
   ends (fixed in Luau 0.742). The gauge's gradient loop had that shape and filled the plugin's 256 MiB VM, so every
   dashboard block failed with `not enough memory`; interpreted, the same specs passed. A miscompiled endless loop
@@ -126,7 +126,7 @@ is independent of the others and of their order, and leaves nothing behind:
 | `07-lenses` | `promtool query instant`, `amtool alert query`, `logcli query` and `curl .../api/v1/query` claimed and rendered natively |
 | `08-logs` | Logs block on `{job="loggen"}`: level chips and colored lines; the error chip filters to `level="error"` |
 | `09-trace` | Trace search lists generated traces; `enter` opens a waterfall with one row per span |
-| `10-watches` | The configured watch fires into the status line; clicking it opens its query |
+| `10-watches` | The configured watch fires into the status segment (widget bar); clicking it opens its query |
 | `11-annotations` | Fake `helm upgrade` opens the approve block with the annotation preview; Dismiss posts nothing (checked on Grafana) |
 | `12-links` | A clicked Grafana 12 `/d/` URL opens the Dashboard block with the URL's range; `/d-solo/` opens the Panel block |
 

@@ -244,11 +244,13 @@ function M.view(panel: any, frames: { Frame }, env: Env, opts: Common.Options): 
 			},
 		}
 	end
+	-- FlameGraphTopTableContainer draws Grafana's table: the table role gives
+	-- it the table panel's type (panels.css).
 	local tableNode = Grid.grid(opts.key .. ".top", {
 		{ head = "Symbol" },
 		{ head = "Self", numeric = true },
 		{ head = "Total", numeric = true },
-	}, rows, "tern-grafana.flamegraph-top")
+	}, rows, "tern-grafana.table")
 	local left: Node = { k = "col", p = { key = opts.key .. ".table", grow = 1, basis = 0 }, c = { tableNode } }
 	return {
 		k = "row",

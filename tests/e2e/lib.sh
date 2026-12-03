@@ -87,8 +87,8 @@ write_tools() {
 	mkdir -p "$E2E_BIN"
 	docker_bin=$(command -v docker)
 	docker_host=${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null)}
-	for t in promtool=quay.io/prometheus/prometheus:v3.15.0 amtool=quay.io/prometheus/alertmanager:v0.34.1 \
-		logcli=grafana/logcli:3.7.8; do
+	for t in promtool=quay.io/prometheus/prometheus:v3.16.0 amtool=quay.io/prometheus/alertmanager:v0.34.1 \
+		logcli=grafana/logcli:3.7.9; do
 		cat >"$E2E_BIN/${t%%=*}" <<EOF
 #!/bin/sh
 # e2e wrapper: ${t%%=*} from the dev stack's image, on the host network.
@@ -136,6 +136,39 @@ log_lines() {
 	wc -l <"$(daemon_log)" | tr -d ' '
 }
 
+# --- Status segments ---------------------------------------------------------
+
+# The plugin's status segments (`tern.chrome.status`). Tern 0.9.33 replaced the
+# status line with the widget bar: the segments show in its "Plugin segments"
+# widget (id `status`), which a fresh window does not place. segments_on
+# places that widget alone, segments_off empties the bar again.
+# shellcheck disable=SC2034 # read by the scenarios
+SEGMENTS='#widgetbar .wg-seg'
+
+segments_on() {
+	ctl widgets set status >/dev/null
+}
+
+segments_off() {
+	ctl widgets set >/dev/null
+}
+
+# dismiss_sheet: close Tern's "macOS permissions" sheet (`.tn-perm-card`,
+# Tern 0.9.33), which a fresh sandbox window raises on its own a while after
+# start and which then takes every click and key, with its Done button.
+dismiss_sheet() {
+	[ "$(count '.tn-perm-card')" -gt 0 ] || return 0
+	xy=$(ctl tree '.mdl-cancel' | jq -r 'first(.nodes[]? | select(.text == "Done") | .rect)
+		| "\(.[0] + .[2] / 2) \(.[1] + .[3] / 2)"')
+	if [ -n "$xy" ]; then
+		# shellcheck disable=SC2086
+		ctl click $xy >/dev/null
+	else
+		ctl key escape >/dev/null
+	fi
+	sleep 0.3
+}
+
 # --- Waiting -----------------------------------------------------------------
 
 # wait_for DESCRIPTION CMD...: retry CMD for up to E2E_WAIT seconds.
@@ -176,11 +209,13 @@ quoted() {
 
 # type_text TEXT: type TEXT into the focused element (no Enter).
 type_text() {
+	dismiss_sheet
 	ctl type "$(quoted "$1")" >/dev/null
 }
 
 # type_line LINE: type a line and Enter into the focused pane.
 type_line() {
+	dismiss_sheet
 	ctl run "$(quoted "$1")" >/dev/null
 }
 
@@ -198,6 +233,7 @@ pane_count() {
 # right-most first, so the original pane survives. The wrappers in bin/ go
 # first on its PATH (again, in case a scenario replaced the pane).
 reset_pane() {
+	dismiss_sheet
 	i=0
 	while [ "$(pane_count)" -gt 1 ] && [ $i -lt 8 ]; do
 		ctl focus right >/dev/null
@@ -224,6 +260,7 @@ lens() {
 
 # keys KEY...: send keys to the focused pane, then let the view re-render.
 keys() {
+	dismiss_sheet
 	for k in "$@"; do
 		ctl key "$k" >/dev/null
 	done
@@ -233,6 +270,7 @@ keys() {
 # click_text TEXT [SEL]: click the visible element of SEL (default: any
 # clickable) whose text is exactly TEXT (a trailing * matches a prefix).
 click_text() {
+	dismiss_sheet
 	sel=${2:-.sf-act}
 	xy=$(ctl tree "$sel" | jq -r --arg t "$1" '
 		def hit: if ($t | endswith("*")) then ((.text // "") | startswith($t[:-1])) else .text == $t end;
@@ -247,17 +285,27 @@ click_text() {
 }
 
 # click_url URL: print URL in the cleared shell pane and click it, as a user
-# clicks a link in terminal output (Tern detects plain-text URLs). The URL is
-# the row just above the prompt the cursor sits on.
+# clicks a link in terminal output (Tern detects plain-text URLs). The row is
+# found by its text in the terminal's accessibility value (one line per row,
+# wrapped as drawn): zsh may print rows of its own between the output and the
+# next prompt (Tern 0.9.33 shows its PROMPT_SP line), so the row above the
+# cursor is not always the URL's.
 click_url() {
 	sh_line clear
 	sh_line "echo '$1'"
 	expect_grid "$1" || return 1
-	xy=$(ctl tree '.tv-cursor' | jq -r '.nodes[0].rect // empty | "60 \(.[1] - .[3] / 2)"')
-	[ -n "$xy" ] || {
-		fail "no terminal cursor to locate the URL row"
+	h=$(ctl tree '.tv-cursor' | jq -r '.nodes[0].rect[3] // empty')
+	xy=$(ctl a11y | jq -r --arg u "$1" --argjson h "${h:-0}" '
+		first(.. | objects | select(.role == "MultilineTextInput" and .name == "Terminal"
+			and ((.value // "") | contains($u[0:24])))) as $t
+		| ($t.value | split("\n")) as $rows
+		| first(range(0; $rows | length) as $i | select(($rows[$i] | length) > 8 and ($u | startswith($rows[$i]))) | $i)
+		| "\($t.bounds[0] + 44) \($t.bounds[1] + (. + 0.5) * $h)"' 2>/dev/null)
+	[ -n "$h" ] && [ -n "$xy" ] || {
+		fail "cannot locate the URL row in the terminal"
 		return 1
 	}
+	dismiss_sheet
 	# shellcheck disable=SC2086
 	ctl click $xy >/dev/null
 	sleep 0.5
@@ -303,6 +351,7 @@ bwait() {
 
 # open_block COMMAND BLOCK: run a palette command by id and wait for its block.
 open_block() {
+	dismiss_sheet
 	ctl plugins run "plugin.tern-grafana.$1" >/dev/null
 	E2E_WAIT=20 wait_for "the $2 block" has "$(surface "$2")"
 }

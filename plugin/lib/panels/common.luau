@@ -73,6 +73,8 @@ export type Options = {
 	-- Grafana's frontend feature toggles (/api/frontend/settings
 	-- featureToggles), e.g. newGauge.
 	features: { [string]: boolean }?,
+	-- Grafana's version (buildInfo.version); nil while unknown.
+	grafana_version: string?,
 	-- The Grafana's browser URL without a trailing slash: text panel links
 	-- and images with rooted paths resolve against it.
 	base_url: string?,
@@ -120,6 +122,18 @@ local M = {}
 function M.headerPx(opts: Options): number
 	local features = opts.features
 	return if features and features.newPanelPadding then 40 else 32
+end
+
+-- Whether the Grafana is major.minor or later; an unknown or unreadable
+-- version counts as the newest.
+function M.grafanaAtLeast(opts: Options, major: number, minor: number): boolean
+	local version = opts.grafana_version
+	local a, b = string.match(version or "", "^v?(%d+)%.(%d+)")
+	if a == nil then
+		return true
+	end
+	local ma, mi = tonumber(a) :: number, tonumber(b) :: number
+	return ma > major or (ma == major and mi >= minor)
 end
 
 -- Whether any frame holds a value (PanelDataErrorView hasData).

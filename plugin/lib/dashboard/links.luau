@@ -24,11 +24,13 @@ type PanelLink = Types.PanelLink
 
 -- A dashboard link (dashboard.links, DashboardLinks): a "link" button
 -- opening `url`, or a "dashboards" link listing the dashboards tagged
--- `tags` (as one dropdown, or a button per dashboard).
+-- `tags` (as one dropdown, or a button per dashboard). `icon` is the
+-- link's icon key as saved ("external link", "dashboard", "doc", ...).
 export type DashLink = {
 	kind: "link" | "dashboards",
 	title: string,
 	tooltip: string?,
+	icon: string?,
 	url: string,
 	dropdown: boolean,
 	tags: { string },
@@ -251,6 +253,7 @@ function M.dashboardLinks(s: State, env: Env): { DashLink }
 			kind = kind,
 			title = title,
 			tooltip = tooltip,
+			icon = if type(l.icon) == "string" then l.icon else nil,
 			url = "",
 			dropdown = flag(l.asDropdown),
 			tags = tags,

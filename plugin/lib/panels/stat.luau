@@ -24,6 +24,7 @@ local Env = require("../env")
 local FieldConfig = require("./fieldconfig")
 local Format = require("../units/format")
 local Frame = require("../frame/types")
+local Geist = require("../render/geist")
 local Json = require("./json")
 local Reduce = require("./reduce")
 local SvgKit = require("../render/svg_kit")
@@ -290,121 +291,13 @@ M.FONT_SIZES = table.freeze({
 	512,
 })
 
--- Advance widths in em of ASCII 32..126 in Geist Medium, the font Tern
--- draws the value's SVG text in (its --sans at weight 500; Tern ignores
--- textLength, so the SVG's box must hold the font's own width). They stand
--- in for calculateFontSize's measureText(text, 14).width / 14 too: Grafana
--- measures its Inter, of about the same widths.
-local GEIST: { number } = table.freeze({
-	0.243,
-	0.228,
-	0.361,
-	0.515,
-	0.643,
-	0.81,
-	0.649,
-	0.186,
-	0.29,
-	0.29,
-	0.427,
-	0.562,
-	0.213,
-	0.418,
-	0.213,
-	0.494,
-	0.673,
-	0.406,
-	0.63,
-	0.625,
-	0.629,
-	0.641,
-	0.604,
-	0.531,
-	0.624,
-	0.606,
-	0.302,
-	0.302,
-	0.546,
-	0.544,
-	0.546,
-	0.57,
-	0.925,
-	0.689,
-	0.688,
-	0.713,
-	0.701,
-	0.609,
-	0.595,
-	0.713,
-	0.716,
-	0.28,
-	0.607,
-	0.656,
-	0.583,
-	0.89,
-	0.745,
-	0.751,
-	0.657,
-	0.745,
-	0.68,
-	0.654,
-	0.568,
-	0.694,
-	0.688,
-	0.968,
-	0.633,
-	0.594,
-	0.561,
-	0.361,
-	0.47,
-	0.361,
-	0.438,
-	0.558,
-	0.258,
-	0.565,
-	0.608,
-	0.563,
-	0.608,
-	0.576,
-	0.412,
-	0.607,
-	0.591,
-	0.256,
-	0.284,
-	0.609,
-	0.282,
-	0.885,
-	0.591,
-	0.588,
-	0.608,
-	0.608,
-	0.394,
-	0.537,
-	0.41,
-	0.586,
-	0.56,
-	0.829,
-	0.607,
-	0.553,
-	0.552,
-	0.395,
-	0.274,
-	0.395,
-	0.523,
-})
--- Any other character: a full em, the widest a glyph usually is (CJK;
--- Geist's em dash is 0.908), so the box still holds it.
-local WIDE_EM = 1
-
+-- The value's width in em: Tern draws its SVG text in Geist Medium (--sans
+-- at weight 500; Tern ignores textLength, so the SVG's box must hold the
+-- font's own width). It stands in for calculateFontSize's
+-- measureText(text, 14).width / 14 too: Grafana measures its Inter, of
+-- about the same widths.
 function M.textEm(text: string): number
-	if utf8.len(text) == nil then
-		return #text * WIDE_EM
-	end
-	local em = 0
-	for _, c in utf8.codes(text) do
-		em += if c >= 32 and c <= 126 then GEIST[c - 31] else WIDE_EM
-	end
-	return em
+	return Geist.em(text, Geist.MEDIUM)
 end
 
 -- calculateFontSize: the largest size that fits width and height.

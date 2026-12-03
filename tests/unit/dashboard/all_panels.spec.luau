@@ -8,6 +8,7 @@
 local Gauge = require("../../../plugin/lib/panels/gauge")
 local SvgGauge = require("../../../plugin/lib/render/svg_gauge")
 local PS = require("../panels/support")
+local Fixtures = require("../../lib/fixtures")
 local S = require("./support")
 local State = require("../../../plugin/lib/dashboard/state")
 local View = require("../../../plugin/lib/dashboard/view")
@@ -38,13 +39,24 @@ local function fixtureFor(version: string, tag: string): string?
 	return nil
 end
 
-local function start(version: string, vars: string?): Harness
+-- `as` rewrites the frontend settings' buildInfo.version: the same
+-- dashboard and answers served by another Grafana release.
+local function start(version: string, vars: string?, as: string?): Harness
 	local env = S.env()
 	env.now_ms = captureNow(version)
 	local s, effects =
 		State.init({ "tern-grafana://dashboard?context=lab&uid=tern-all-panels" .. (vars or "") }, nil, env)
 	local h = S.harness(s, env, function(e: any): any
 		local path = fixtureFor(version, e.tag)
+		if path and as and string.match(e.tag, "^fs/") then
+			local text, n = string.gsub(
+				Fixtures.read(path),
+				'"version":"' .. version .. '","versionString"',
+				'"version":"' .. as .. '","versionString"'
+			)
+			assert(n == 1, "buildInfo.version not found")
+			return S.body(200, text)
+		end
 		return if path then S.response(path) else nil
 	end, true)
 	S.drive(h, effects)
@@ -58,6 +70,17 @@ local function query(h: Harness, id: number): any
 		end
 	end
 	error("no query for panel " .. id)
+end
+
+local function panelJson(h: Harness, id: number): any
+	for _, sec in (h.s.dashboard :: any).sections do
+		for _, p in sec.panels do
+			if p.id == id then
+				return p.json
+			end
+		end
+	end
+	error("no panel " .. id)
 end
 
 for _, version in S.VERSIONS do
@@ -194,17 +217,13 @@ for _, version in S.VERSIONS do
 		-- plot padded 3 px for it. The old gauge (11.6) has no sparkline.
 		it("marks the reduced sample on the radial gauge's sparkline", function()
 			local h = start(version)
-			local p10: any
-			for _, sec in (h.s.dashboard :: any).sections do
-				for _, p in sec.panels do
-					if p.id == 10 then
-						p10 = p.json
-					end
-				end
-			end
-			local frames = PS.frames(version, "all_panels_10")
+			expect(h.s.settings.version).toBe(version)
 			local features = if newGauge then { newGauge = true } else {}
-			local g = Gauge.specs(p10, frames, h.env, { key = "k", features = features })[1]
+			local g = Gauge.specs(panelJson(h, 10), PS.frames(version, "all_panels_10"), h.env, {
+				key = "k",
+				features = features,
+				grafana_version = h.s.settings.version,
+			})[1]
 			if not newGauge then
 				expect(g.spark).toBeNil()
 				return
@@ -387,7 +406,82 @@ for _, version in S.VERSIONS do
 				expect(lines * View.LINE_PX <= body).toBe(true)
 			end
 		end)
+
+		-- Grafana's viewPanel gives the panel the page's height below the
+		-- controls: the expanded gauge fills the pane's height (Tern drew it
+		-- at the grid card's 296 px, a third of a tall pane), while the grid
+		-- card keeps its Grafana height.
+		it("draws the expanded gauge as tall as the pane, the grid card as before", function()
+			if not newGauge then
+				return
+			end
+			local h = start(version)
+			h.env.cols, h.env.rows = 158, 45
+			local function answer()
+				for tag in h.pending do
+					if string.match(tag, "^q/%d+/%d+/p10$") then
+						h.pending[tag] = nil
+						State.update(h.s, {
+							kind = "http_done",
+							tag = tag,
+							response = S.response(S.grafana(version, "ds_query_all_panels_10.json")),
+						}, h.env)
+					end
+				end
+			end
+			local function gaugeLines(): number
+				local rendered = View.view(h.s, h.env) :: any
+				local image: any = nil
+				local function find(n: any)
+					if image == nil and type(n) == "table" then
+						if n.k == "image" and n.p.key == "g1" and string.find(n.p.asset, "p10", 1, true) then
+							image = n
+							return
+						end
+						for _, c in n.c or {} do
+							find(c)
+						end
+					end
+				end
+				find(rendered.main)
+				return assert(tonumber(string.match(assert(image, "gauge of p10").p.max.h, "^(%d+)lines$")))
+			end
+			answer()
+			local grid = gaugeLines()
+			expect(grid * View.LINE_PX <= View.cardHeight(8, false, true)).toBe(true)
+			local _, effects =
+				State.update(h.s, { kind = "event", ev = { ev = "action", act = "expand", value = "p10" } }, h.env)
+			S.drive(h, effects)
+			answer()
+			local expanded = gaugeLines()
+			local pane = assert(View.expandedHeight(h.env, true))
+			expect(expanded > grid).toBe(true)
+			-- The card's head, chip and description lines come out of it.
+			expect(expanded * View.LINE_PX <= pane).toBe(true)
+			expect(expanded * View.LINE_PX >= pane - 6 * View.LINE_PX).toBe(true)
+		end)
 	end)
 end
+
+-- Grafana 12.3 draws the new radial gauge (newGauge toggle) but its
+-- RadialSparkline does not pass showHighlights: the line without the
+-- reducer's point.
+describe("tern-all-panels on Grafana 12.3", function()
+	it("draws the radial gauge's sparkline without the reduced sample's point", function()
+		local h = start("12.4.12", nil, "12.3.5")
+		expect(h.s.settings.version).toBe("12.3.5")
+		local g = Gauge.specs(panelJson(h, 10), PS.frames("12.4.12", "all_panels_10"), h.env, {
+			key = "k",
+			features = { newGauge = true },
+			grafana_version = h.s.settings.version,
+		})[1]
+		expect(#(g.spark :: { number? }) > 1).toBe(true)
+		expect(g.spark_highlight).toBeNil()
+		g.width, g.height = 300, 280
+		local svg = SvgGauge.render(g)
+		expect(string.match(svg, 'tg%-line" fill="none"') ~= nil).toBe(true)
+		expect((string.find(svg, 'r="3"/>', 1, true))).toBeNil()
+	end)
+end)
 
 return nil

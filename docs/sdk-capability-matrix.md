@@ -1,8 +1,8 @@
 # Tern SDK capability matrix
 
 First verified against Tern 0.7.0 (9ca00e4) on macOS 27.0.1 arm64 (Apple M5), 2026-10-09; the facts the plugin relies
-on were re-verified on Tern 0.9.13 (8c6dfbd) on 2026-11-09 and on Tern 0.9.16 (41a10a5) on 2026-11-11 (next
-sections; the newest wins where they differ). The 0.7.0
+on were re-verified on Tern 0.9.13 (8c6dfbd) on 2026-11-09, on Tern 0.9.16 (41a10a5) on 2026-11-11 and on Tern 0.9.33
+(3a79092) on 2026-11-24 (next sections; the newest wins where they differ). The 0.7.0
 rendering rows ran in an isolated sandbox (`scripts/dev-tern.sh`, sandbox `/tmp/tg-tern`) with a throwaway spike plugin
 (`.sandbox/spike-render/`, id `tern-grafana`, never shipped) linked through `scripts/dev-tern.sh link`. Evidence
 quotes are from `tern ctl --control /tmp/tg-tern/ctl.sock ...` replies (`tree`, `dump`, `pick`, `perf`, `a11y`),
@@ -15,10 +15,56 @@ Status: **Verified** (observed in this build), **Workaround** (the direct capabi
 substitute was observed working), **Unsupported** (observed absent or not working), **Unverified** (not exercised,
 with the reason).
 
-## Tern 0.9.16 re-verification
+## Tern 0.9.33 re-verification
+
+Tern 0.9.33 (3a79092), macOS 27 arm64, 2026-11-24. The binary still embeds `luau0-src-0.22.0+luau740` (Luau 0.740,
+as 0.9.16). Typings: `tern plugin types DIR` on 0.9.33 writes a file byte-identical to tern-sdk `plugins/tern.d.luau`
+at 25444b1 (sha256 `91bfe0a5...`), now pinned in `scripts/bootstrap.sh` (was ba85dce); `make typecheck` passes
+unchanged. Live rows ran in sandbox `/tmp/tg-tern-tern933` with a throwaway spike plugin (`.sandbox/tern933-spike/`,
+id `tern-grafana`, never shipped; evidence and shots in `.sandbox/tern933/`); docs quotes are from
+https://docs.stencil.so/tern/ fetched the same day.
+
+| Fact | 0.9.16 | 0.9.33 | Evidence (0.9.33) |
+| --- | --- | --- | --- |
+| Host budget 2 s | 2 s, pause | Verified (unchanged) | Key handler busy 1800 ms ran; 2200 ms: `probe.key exceeded 2000 ms`, `paused hook="probe.key" paused_ms=5000`; a key pressed 4 s later never reached `key`. |
+| Window budget 50 ms | 50 ms, pause | Verified (unchanged) | Command busy 40 ms ran; 60 ms: `command busy60 exceeded 50 ms`, paused 5000 ms; `tern.on("budget")` got `{"hook":"command busy60","ms":50,"paused_ms":5000,"state":"paused"}`, then `state = "resumed"` 3.6 s later. |
+| Formatter budget 4 ms | 4 ms, pause | Verified (unchanged) | Status formatter busy 3 ms: segment shown; 6 ms: `status exceeded 4 ms`, paused 5000 ms, `#widgetbar .wg-seg` count 0. |
+| Wall time per call, native calls included | 10 budgets (formatter 40 ms) | Formatter cap now 400 ms; on a busy machine one native call can wait hundreds of ms | A formatter shaped like the plugin's (three `kv.get`, two `os.date`) refreshed every 100 ms with 24 busy processes on 10 cores: `status exceeded 400 ms of wall time, blocked native calls included` (new wording; 0.9.16 said `exceeded 40 ms, native calls included`), 4 trips in 90 s, pauses 5 s, 10 s, 20 s. Split timings: the Lua part 0.01 to 0.04 ms, a single `kv.get` 178 to 354 ms, one `os.date` 179 ms; idle, the same reads took under 1 ms. The Limits page still says "10 budgets (20 s, 500 ms, 40 ms)". The plugin's window half now makes one kv read per timer tick and none in the formatter (lib/alerts/status_cycle.luau). |
+| Window timers of an unfocused window | (not checked) | Late and in bursts while the window is idle | In the unfocused sandbox window, 40 timers due 250 ms apart all ran within 2 ms of each other, 12 s after the first was due; a 200 ms timer chain started 23 s late, then ran every 310 ms while `tern ctl` calls kept the window busy. Not relied on: every window timer re-reads its state. |
+| kv across VMs | (not checked) | Verified | Host `kv.set` of a 400 KB value every 500 ms (4 to 12 ms each); window `kv.get` every 250 ms saw each new value on its next read, 0.1 to 0.5 ms per read. |
+| SVG elements drawn | `svg g defs linearGradient stop path circle line rect mask text` | Verified (unchanged) | `ctl dump ".sf-img-svg *"` lists only `defs`, `linearGradient`, `stop`, `mask`, `rect`, `circle`, `line`, `text`. `radialGradient` dropped (its `fill="url(#rg)"` rect painted nothing), `clipPath` dropped (the clipped rect painted whole), `use` (and so the `defs` rect it referenced) not drawn, `pattern` dropped (its rect painted nothing), `ellipse`, `polygon`, `polyline`, `foreignObject` absent from the dump; `mask` painted a green disc. Docs (image): same drawn list. |
+| SVG `dominant-baseline` | ignored | Verified (unchanged) | Plain, `middle`, `central` and `hanging` `<text>` at one `y`: identical rect top (166.28 px) in the dump and one baseline in the shot. |
+| SVG: class colors, `var()`, inline `style` | class paints over hex; `var()`/`style` not painted | Verified (unchanged) | `.t9-cls` painted green over `fill="#ff00ff"`, the plain hex rect magenta; `fill="var(--bad)"` and `style="fill:#ff0000"` rects black. |
+| Stylesheet rejects | 10 listed | 10 still rejected; `grid-auto-rows` now parses and works | One sheet per declaration: `text-indent`, `word-spacing`, `table-layout`, `aspect-ratio` (`unknown property`), `width: fit-content` and `font-size: small` (`unexpected Ident`), `10cqw` (`unsupported length unit`), `@container` (`unsupported at-rule`), `repeat(auto-fill, 10px)` (`unexpected token`), `color-mix(in srgb, currentColor 50%, red)` (`currentColor is not supported in color-mix()`). `grid-auto-rows: 10px` loaded without an error, and `grid-auto-rows: 37px` on a two-column grid of six `div`s made three 37 px implicit rows (the same grid without it: 16 px rows). The docs still list `grid-auto-*` as missing. |
+| Status line | `#statusline .sl-plugin`, `ctl status-bar on/off` | Replaced by the widget bar | `ctl status-bar` is `unknown command`. `tern.chrome.status` segments show in the widget bar's "Plugin segments" widget (id `status`; `ctl widgets set status` places it, `ctl widgets set` empties the bar; nodes `#widgetbar .wg-seg`), which a fresh window does not place: users only see the plugin's segments after adding that widget (palette: Edit widgets). e2e uses `segments_on`/`segments_off` (tests/e2e/lib.sh). |
+| Fresh sandbox window | (none) | A "macOS permissions" sheet (Local Network, Full Disk Access, Developer Tools) | `.tn-perm-card`, raised on its own a while after a new sandbox starts (over the first spike block; during 03-dashboard in the first e2e run, where it took the URL click and every later key, and `ctl key escape` no longer closed it). Its Done button (`.mdl-cancel`) closes it; tests/e2e/lib.sh `dismiss_sheet` clicks it before every scenario and input. |
+| Links in terminal output | http(s) clicks reach `route.link` | Only http(s) URLs are clickable; plugin schemes are plain text | Each URL echoed in zsh and clicked on its row (found through the terminal's accessibility value): `http://localhost:3000/d/tern-variables/...` opened the Dashboard block and `http://localhost:9090/graph?...` a browser pane; `tern-grafana://query?expr=up` (plain and with `meta`), `tern-grafana:query?...`, `tern-tern-grafana:query?...` (the typings' `tern-<plugin>:` form) and `tern://grafana/query?...` opened nothing. The same `tern-grafana://` URL through `ctl open-url` (the system's open-URL event) reached our `route.link` and opened the Query block; `tern open 'tern-grafana://...'` in a pane opened a new file named `query?...` instead. Tern.app registers only the `tern:` URL scheme with macOS, and no API lets a plugin make a scheme clickable in terminal output. zsh now also prints a row of its own (`%` or a second prompt) between `echo` output and the next prompt. |
+| Blob cache eviction | 1 GiB LRU trim at daemon start only | Unchanged: trim at daemon start only | Prefilled 1101 files / 1,153,435,813 B (1100 content-addressed 1 MiB files, mtimes over 30 days): daemon start left 1024 / 1,072,695,461 B (77 oldest gone). A 100 KB image per second: 90 files added in 100 s, 0 removed (1114 files, 1,081,701,932 B); block closed, 60 s later still 1114; next start: 1106 / 1,073,313,324 B. |
+| Native code (Luau 0.740 `--codegen`) | miscompiles a loop shape | Unchanged | The docs/upstream/luau-codegen-loop.md repro in a block's `init`: the 15-iteration loop ran until `not enough memory` 143 ms later with 1,260,901 entries; every later hook of that VM failed with `memory error: not enough memory` until the block was gone. |
+| `tern ctl` commands used by e2e | 12 of 12 | 12 of 12 after three test changes | `TG_E2E_SANDBOX=/tmp/tg-tern-tern933-e2e E2E_KEEP=1 sh scripts/e2e.sh`: 12 passed in 90 s, 0 `exceeded` lines (budget trips) in either log, 0 `plugin style sheet has errors`, 0 lens errors (logs in `.sandbox/tern933/e2e-logs/`). Changed for 0.9.33: the status segment checks use the widget bar (row above), `click_url` finds the URL's row through `ctl a11y` (zsh's extra row), `dismiss_sheet` closes the permissions sheet. The first run, before `dismiss_sheet`, failed 03-dashboard and 08-logs on that sheet. |
+| Background tabs: kv `visible_panes` pause | 0 blobs in 3 min | Verified (unchanged) | Tern Panels (`refresh=30s`) shown: 28 new blobs in 120 s; behind a new tab (`ctl tab new`): 0 in 180 s; shown again (`ctl tab 1`): 9 new blobs within 2 s. |
+
+New APIs in the typings (tern.d.luau ba85dce -> 25444b1) and whether they remove a workaround (none adopted):
+
+| Addition | Removes a workaround? | Evidence / decision |
+| --- | --- | --- |
+| Free or evict a blob, cache size | Still missing | `BlockCx` has only `blob(bytes, mime)`; eviction row above. Keep content-hash reuse, skip-unchanged and the background pause. |
+| Pane visibility, scroll position, pane size in px | Still missing | `PaneInfo` and the window events are unchanged; `cx.cols`/`cx.rows` stay in cells. Keep `plugin/visibility_window.luau` and fixed design widths. |
+| Radial gradients and the other dropped SVG elements | Still missing | SVG row above. Keep sampled rings (ts_gradient, svg_pie), arc paths for ellipses, explicit paths for polygons. |
+| Container units / queries | Still missing | `cqw` and `@container` rejected (CSS row above). Keep stat SVG sizing and size classes. |
+| `tern.chrome.widget(id, spec)` in both halves; host half `tern.chrome.refresh`; `widget_action` event | Yes, could remove one | A host-half widget renders on the host and reaches every window: the spike's host widget showed `T9W18`, `T9W19`, `T9W20` as a host timer called `tern.chrome.refresh()` each second. The alerts, watches and IRM pollers could render their segments as three host widgets instead of relaying summaries through kv to one window formatter (alerts_window's timer, the one-formatter-per-plugin merge, the window kv reads). Not adopted: users would have to place three widgets; record as a candidate. |
+| `tern.sha256(data)` | Could replace one | A native SHA-256 could replace `lib/render/blob_cache.luau`'s Luau digest for the content LRU. Not adopted, not measured. |
+| CSS `grid-auto-rows` (parses and works, undocumented) | No | No plugin sheet sizes grid rows today (the table grids set only columns); it leaves the list of rejected properties. |
+| `tern.process.spawn` (streamed stdout/stderr, stdin, kill), `SpawnOptions`, `SpawnExit`, `Child`; `process_exit` covers spawned children | No | Lenses and `token_cmd` need whole output; nothing streams today. |
+| `FetchOptions.stream` + `FetchHead` (body in chunks, no 16 MiB cap) | No | Loki live tail is a WebSocket (`/loki/api/v1/tail`), not a streamed HTTP body; the logs block keeps polling. |
+| `BlockCx:status(state, opts)` (`BlockState`, `BlockStatus`, OSC 7501 equivalent) | No | Could mark a loading dashboard `working`; no workaround depends on it. |
+| `Node` `transition = "layout"`/`motionKey`, `drag`/`drop` containers (action `item`, `value`) | No | |
+| `tern.ui.md(text, MdOpts)`, BlockDef `features = {"send"}`, `mode = "inline"`, `chat`, host `reopen` hook (`ReopenEvent`), `SettingsCx:reset`, `canvas_resized`, `cx.canvas:reveal`, `Route.handled` lets `tern open` succeed | No | |
+
+## Tern 0.9.16 re-verification (history)
 
 Tern 0.9.16 (41a10a5), macOS 27 arm64, 2026-11-11. Typings: `tern plugin types DIR` on 0.9.16 writes a file
-byte-identical to tern-sdk `plugins/tern.d.luau` at ba85dce (sha256 `2a4d5365...`), now pinned in
+byte-identical to tern-sdk `plugins/tern.d.luau` at ba85dce (sha256 `2a4d5365...`), pinned then in
 `scripts/bootstrap.sh` (was 0479f70); `make typecheck` passes unchanged. The typings diff adds only a `window` field
 on block events, `cx:open(target, {window = ...})`, an `unload` hook and a `process_exit` event (a `tern.process.run`
 child that outlives its VM). Live rows ran in sandbox `/tmp/tg-tern-tern916` with a throwaway spike plugin

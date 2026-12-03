@@ -25,10 +25,20 @@ function M.text(s: string, style: string?): Node
 	return { k = "text", p = { spans = { if style then { t = s, s = style } else { t = s } } } }
 end
 
-function M.grid(key: string, columns: { Column }, rows: { Row }, role: string?, maxColumns: number?): Node
+-- `headRow` puts the headers in a row of their own (`tg-r tg-hr`, as
+-- `display: contents` as the other rows), for grids whose rows become flex
+-- lines (panels.css tgp-fit).
+function M.grid(
+	key: string,
+	columns: { Column },
+	rows: { Row },
+	role: string?,
+	maxColumns: number?,
+	headRow: boolean?
+): Node
 	local n = math.min(#columns, maxColumns or M.MAX_COLUMNS)
 	local cellClass: { string } = table.create(n)
-	local children: { Node } = table.create(n + #rows)
+	local heads: { Node } = table.create(n)
 	for i = 1, n do
 		local col = columns[i]
 		local base = if col.numeric then "tg-c tg-num" else "tg-c"
@@ -38,7 +48,14 @@ function M.grid(key: string, columns: { Column }, rows: { Row }, role: string?, 
 			head ..= " " .. col.class
 		end
 		cellClass[i] = base
-		children[i] = { k = "el", p = { tag = "div", key = "h" .. i, class = head, text = col.head } }
+		heads[i] = { k = "el", p = { tag = "div", key = "h" .. i, class = head, text = col.head } }
+	end
+	local children: { Node }
+	if headRow then
+		children = table.create(1 + #rows)
+		table.insert(children, { k = "el", p = { tag = "div", key = "head", class = "tg-r tg-hr" }, c = heads })
+	else
+		children = heads
 	end
 	for _, row in rows do
 		local cells: { Node } = table.create(n)

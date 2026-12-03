@@ -56,274 +56,540 @@
 .tgp-bgs.tgp-neutral,
 .tgp-bgs.tgp-muted { background: var(--l3); color: var(--t1); }
 
-/* Table cells (lib/panels/table.luau). */
+/* Table cells (lib/panels/table.luau) and the Query block's table
+   (lib/render/table.luau): TableNG's type, Inter 14px with the body's
+   0.15px letter-spacing, its headers at weight 500, as Tern's sans (Geist)
+   at 14px, tracked so its text runs as wide as Inter's (table.luau TRACKING:
+   Geist is about 4% narrower), so the same text fits or is cut as in
+   Grafana. Digits are proportional, as in TableNG (Grafana 13 sets
+   font-variant-numeric: normal on the grid). */
+.tg-table[data-role="tern-grafana.table"] {
+	font-family: var(--sans);
+	font-size: 14px;
+	font-weight: 400;
+	letter-spacing: 0.3px;
+}
+.tg-table[data-role="tern-grafana.table"] .tg-h { font-weight: 500; letter-spacing: 0.25px; }
+/* TableNG's cell chrome: 6px padding each side and a 1px border. Its cells
+   clip text that does not fit, with no ellipsis (headers keep theirs). */
+.tg-table[data-role="tern-grafana.table"] .tg-c,
+.tg-table[data-role="tern-grafana.table"] .tg-h { padding-right: 7px; }
+.tg-table[data-role="tern-grafana.table"] .tg-c,
+.tg-table[data-role="tern-grafana.table"] .tg-c .sf-text { text-overflow: clip; }
+/* TableNG's digits are proportional, numeric columns too (tg-num is tabular). */
+.tg-table[data-role="tern-grafana.table"] .tg-num { font-variant-numeric: normal; }
+
+/* json-view cells (getJsonCellStyles): monospace, untracked. */
+.tgp-json { font-family: var(--mono, monospace); letter-spacing: 0; }
+
+/* table.autoColumnWidths on (tgp-fit): every row (the headers' too) is a
+   flex line as wide as the card, or as the columns when they overflow it
+   (the table then scrolls in tg-wrap). An auto column starts at the content
+   width computeContentAwareColWidths gives it (table.luau content_width:
+   tgp-aw-N sets --aw), its text cut short past it as in Grafana, and grows
+   by its share of the leftover width (tgp-g-N sets --g, Grafana's
+   growthWeight x sqrt(content width)): flex-grow hands each item
+   leftover x share / total, as Grafana does. custom.width columns (tgp-cw-N)
+   stay put. */
+.tgp-fit .tg-table { display: flex; flex-direction: column; width: max-content; min-width: 100%; }
+.tgp-fit .tg-r { display: flex; }
+.tgp-fit .tg-h,
+.tgp-fit .tg-c { flex: var(--g, 0) 0 auto; width: var(--aw, auto); }
+.tgp-g-20{--g:20}
+.tgp-g-21{--g:21}
+.tgp-g-22{--g:22}
+.tgp-g-23{--g:23}
+.tgp-g-24{--g:24}
+.tgp-g-25{--g:25}
+.tgp-g-26{--g:26}
+.tgp-g-27{--g:27}
+.tgp-g-28{--g:28}
+.tgp-g-29{--g:29}
+.tgp-g-30{--g:30}
+.tgp-g-31{--g:31}
+.tgp-g-32{--g:32}
+.tgp-g-33{--g:33}
+.tgp-g-34{--g:34}
+.tgp-g-35{--g:35}
+.tgp-g-36{--g:36}
+.tgp-g-37{--g:37}
+.tgp-g-38{--g:38}
+.tgp-g-39{--g:39}
+.tgp-g-40{--g:40}
+.tgp-g-41{--g:41}
+.tgp-g-42{--g:42}
+.tgp-g-43{--g:43}
+.tgp-g-44{--g:44}
+.tgp-g-45{--g:45}
+.tgp-g-46{--g:46}
+.tgp-g-47{--g:47}
+.tgp-g-48{--g:48}
+.tgp-g-49{--g:49}
+.tgp-g-50{--g:50}
+.tgp-g-51{--g:51}
+.tgp-g-52{--g:52}
+.tgp-g-53{--g:53}
+.tgp-g-54{--g:54}
+.tgp-g-55{--g:55}
+.tgp-g-56{--g:56}
+.tgp-g-57{--g:57}
+.tgp-g-58{--g:58}
+.tgp-g-59{--g:59}
+.tgp-g-60{--g:60}
+.tgp-g-61{--g:61}
+.tgp-g-62{--g:62}
+.tgp-g-63{--g:63}
+.tgp-g-64{--g:64}
+.tgp-g-65{--g:65}
+.tgp-g-66{--g:66}
+.tgp-g-67{--g:67}
+.tgp-g-68{--g:68}
+.tgp-g-69{--g:69}
+.tgp-g-70{--g:70}
+.tgp-g-71{--g:71}
+.tgp-g-72{--g:72}
+.tgp-g-73{--g:73}
+.tgp-g-74{--g:74}
+.tgp-g-75{--g:75}
+.tgp-g-76{--g:76}
+.tgp-g-77{--g:77}
+.tgp-g-78{--g:78}
+.tgp-g-79{--g:79}
+.tgp-g-80{--g:80}
+.tgp-g-81{--g:81}
+.tgp-g-82{--g:82}
+.tgp-g-83{--g:83}
+.tgp-g-84{--g:84}
+.tgp-g-85{--g:85}
+.tgp-g-86{--g:86}
+.tgp-g-87{--g:87}
+.tgp-g-88{--g:88}
+.tgp-g-89{--g:89}
+.tgp-g-90{--g:90}
+.tgp-g-91{--g:91}
+.tgp-g-92{--g:92}
+.tgp-g-93{--g:93}
+.tgp-g-94{--g:94}
+.tgp-g-95{--g:95}
+.tgp-g-96{--g:96}
+.tgp-g-97{--g:97}
+.tgp-g-98{--g:98}
+.tgp-g-99{--g:99}
+.tgp-g-100{--g:100}
+.tgp-g-101{--g:101}
+.tgp-g-102{--g:102}
+.tgp-g-103{--g:103}
+.tgp-g-104{--g:104}
+.tgp-g-105{--g:105}
+.tgp-g-106{--g:106}
+.tgp-g-107{--g:107}
+.tgp-g-108{--g:108}
+.tgp-g-109{--g:109}
+.tgp-g-110{--g:110}
+.tgp-g-111{--g:111}
+.tgp-g-112{--g:112}
+.tgp-g-113{--g:113}
+.tgp-g-114{--g:114}
+.tgp-g-115{--g:115}
+.tgp-g-116{--g:116}
+.tgp-g-117{--g:117}
+.tgp-g-118{--g:118}
+.tgp-g-119{--g:119}
+.tgp-g-120{--g:120}
+.tgp-g-121{--g:121}
+.tgp-g-122{--g:122}
+.tgp-g-123{--g:123}
+.tgp-g-124{--g:124}
+.tgp-g-125{--g:125}
+.tgp-g-126{--g:126}
+.tgp-g-127{--g:127}
+.tgp-g-128{--g:128}
+.tgp-g-129{--g:129}
+.tgp-g-130{--g:130}
+.tgp-g-131{--g:131}
+.tgp-g-132{--g:132}
+.tgp-g-133{--g:133}
+.tgp-g-134{--g:134}
+.tgp-g-135{--g:135}
+.tgp-g-136{--g:136}
+.tgp-g-137{--g:137}
+.tgp-g-138{--g:138}
+.tgp-g-139{--g:139}
+.tgp-g-140{--g:140}
+.tgp-g-141{--g:141}
+.tgp-g-142{--g:142}
+.tgp-g-143{--g:143}
+.tgp-g-144{--g:144}
+.tgp-g-145{--g:145}
+.tgp-g-146{--g:146}
+.tgp-g-147{--g:147}
+.tgp-g-148{--g:148}
+.tgp-g-149{--g:149}
+.tgp-g-150{--g:150}
+.tgp-g-151{--g:151}
+.tgp-g-152{--g:152}
+.tgp-g-153{--g:153}
+.tgp-g-154{--g:154}
+.tgp-g-155{--g:155}
+.tgp-g-156{--g:156}
+.tgp-g-157{--g:157}
+.tgp-g-158{--g:158}
+.tgp-g-159{--g:159}
+.tgp-g-160{--g:160}
+.tgp-g-161{--g:161}
+.tgp-g-162{--g:162}
+.tgp-g-163{--g:163}
+.tgp-g-164{--g:164}
+.tgp-g-165{--g:165}
+.tgp-g-166{--g:166}
+.tgp-g-167{--g:167}
+.tgp-g-168{--g:168}
+.tgp-g-169{--g:169}
+.tgp-g-170{--g:170}
+.tgp-g-171{--g:171}
+.tgp-g-172{--g:172}
+.tgp-g-173{--g:173}
+.tgp-g-174{--g:174}
+.tgp-g-175{--g:175}
+.tgp-g-176{--g:176}
+.tgp-g-177{--g:177}
+.tgp-g-178{--g:178}
+.tgp-g-179{--g:179}
+.tgp-g-180{--g:180}
+.tgp-g-181{--g:181}
+.tgp-g-182{--g:182}
+.tgp-g-183{--g:183}
+.tgp-g-184{--g:184}
+.tgp-g-185{--g:185}
+.tgp-g-186{--g:186}
+.tgp-g-187{--g:187}
+.tgp-g-188{--g:188}
+.tgp-g-189{--g:189}
+.tgp-g-190{--g:190}
+.tgp-g-191{--g:191}
+.tgp-g-192{--g:192}
+.tgp-g-193{--g:193}
+.tgp-g-194{--g:194}
+.tgp-g-195{--g:195}
+.tgp-g-196{--g:196}
+.tgp-g-197{--g:197}
+.tgp-g-198{--g:198}
+.tgp-g-199{--g:199}
+.tgp-g-200{--g:200}
+.tgp-aw-50{--aw:50px}
+.tgp-aw-52{--aw:52px}
+.tgp-aw-54{--aw:54px}
+.tgp-aw-56{--aw:56px}
+.tgp-aw-58{--aw:58px}
+.tgp-aw-60{--aw:60px}
+.tgp-aw-62{--aw:62px}
+.tgp-aw-64{--aw:64px}
+.tgp-aw-66{--aw:66px}
+.tgp-aw-68{--aw:68px}
+.tgp-aw-70{--aw:70px}
+.tgp-aw-72{--aw:72px}
+.tgp-aw-74{--aw:74px}
+.tgp-aw-76{--aw:76px}
+.tgp-aw-78{--aw:78px}
+.tgp-aw-80{--aw:80px}
+.tgp-aw-82{--aw:82px}
+.tgp-aw-84{--aw:84px}
+.tgp-aw-86{--aw:86px}
+.tgp-aw-88{--aw:88px}
+.tgp-aw-90{--aw:90px}
+.tgp-aw-92{--aw:92px}
+.tgp-aw-94{--aw:94px}
+.tgp-aw-96{--aw:96px}
+.tgp-aw-98{--aw:98px}
+.tgp-aw-100{--aw:100px}
+.tgp-aw-102{--aw:102px}
+.tgp-aw-104{--aw:104px}
+.tgp-aw-106{--aw:106px}
+.tgp-aw-108{--aw:108px}
+.tgp-aw-110{--aw:110px}
+.tgp-aw-112{--aw:112px}
+.tgp-aw-114{--aw:114px}
+.tgp-aw-116{--aw:116px}
+.tgp-aw-118{--aw:118px}
+.tgp-aw-120{--aw:120px}
+.tgp-aw-122{--aw:122px}
+.tgp-aw-124{--aw:124px}
+.tgp-aw-126{--aw:126px}
+.tgp-aw-128{--aw:128px}
+.tgp-aw-130{--aw:130px}
+.tgp-aw-132{--aw:132px}
+.tgp-aw-134{--aw:134px}
+.tgp-aw-136{--aw:136px}
+.tgp-aw-138{--aw:138px}
+.tgp-aw-140{--aw:140px}
+.tgp-aw-142{--aw:142px}
+.tgp-aw-144{--aw:144px}
+.tgp-aw-146{--aw:146px}
+.tgp-aw-148{--aw:148px}
+.tgp-aw-150{--aw:150px}
+.tgp-aw-152{--aw:152px}
+.tgp-aw-154{--aw:154px}
+.tgp-aw-156{--aw:156px}
+.tgp-aw-158{--aw:158px}
+.tgp-aw-160{--aw:160px}
+.tgp-aw-162{--aw:162px}
+.tgp-aw-164{--aw:164px}
+.tgp-aw-166{--aw:166px}
+.tgp-aw-168{--aw:168px}
+.tgp-aw-170{--aw:170px}
+.tgp-aw-172{--aw:172px}
+.tgp-aw-174{--aw:174px}
+.tgp-aw-176{--aw:176px}
+.tgp-aw-178{--aw:178px}
+.tgp-aw-180{--aw:180px}
+.tgp-aw-182{--aw:182px}
+.tgp-aw-184{--aw:184px}
+.tgp-aw-186{--aw:186px}
+.tgp-aw-188{--aw:188px}
+.tgp-aw-190{--aw:190px}
+.tgp-aw-192{--aw:192px}
+.tgp-aw-194{--aw:194px}
+.tgp-aw-196{--aw:196px}
+.tgp-aw-198{--aw:198px}
+.tgp-aw-200{--aw:200px}
+.tgp-aw-202{--aw:202px}
+.tgp-aw-204{--aw:204px}
+.tgp-aw-206{--aw:206px}
+.tgp-aw-208{--aw:208px}
+.tgp-aw-210{--aw:210px}
+.tgp-aw-212{--aw:212px}
+.tgp-aw-214{--aw:214px}
+.tgp-aw-216{--aw:216px}
+.tgp-aw-218{--aw:218px}
+.tgp-aw-220{--aw:220px}
+.tgp-aw-222{--aw:222px}
+.tgp-aw-224{--aw:224px}
+.tgp-aw-226{--aw:226px}
+.tgp-aw-228{--aw:228px}
+.tgp-aw-230{--aw:230px}
+.tgp-aw-232{--aw:232px}
+.tgp-aw-234{--aw:234px}
+.tgp-aw-236{--aw:236px}
+.tgp-aw-238{--aw:238px}
+.tgp-aw-240{--aw:240px}
+.tgp-aw-242{--aw:242px}
+.tgp-aw-244{--aw:244px}
+.tgp-aw-246{--aw:246px}
+.tgp-aw-248{--aw:248px}
+.tgp-aw-250{--aw:250px}
+.tgp-aw-252{--aw:252px}
+.tgp-aw-254{--aw:254px}
+.tgp-aw-256{--aw:256px}
+.tgp-aw-258{--aw:258px}
+.tgp-aw-260{--aw:260px}
+.tgp-aw-262{--aw:262px}
+.tgp-aw-264{--aw:264px}
+.tgp-aw-266{--aw:266px}
+.tgp-aw-268{--aw:268px}
+.tgp-aw-270{--aw:270px}
+.tgp-aw-272{--aw:272px}
+.tgp-aw-274{--aw:274px}
+.tgp-aw-276{--aw:276px}
+.tgp-aw-278{--aw:278px}
+.tgp-aw-280{--aw:280px}
+.tgp-aw-282{--aw:282px}
+.tgp-aw-284{--aw:284px}
+.tgp-aw-286{--aw:286px}
+.tgp-aw-288{--aw:288px}
+.tgp-aw-290{--aw:290px}
+.tgp-aw-292{--aw:292px}
+.tgp-aw-294{--aw:294px}
+.tgp-aw-296{--aw:296px}
+.tgp-aw-298{--aw:298px}
+.tgp-aw-300{--aw:300px}
+.tgp-aw-302{--aw:302px}
+.tgp-aw-304{--aw:304px}
+.tgp-aw-306{--aw:306px}
+.tgp-aw-308{--aw:308px}
+.tgp-aw-310{--aw:310px}
+.tgp-aw-312{--aw:312px}
+.tgp-aw-314{--aw:314px}
+.tgp-aw-316{--aw:316px}
+.tgp-aw-318{--aw:318px}
+.tgp-aw-320{--aw:320px}
+.tgp-aw-322{--aw:322px}
+.tgp-aw-324{--aw:324px}
+.tgp-aw-326{--aw:326px}
+.tgp-aw-328{--aw:328px}
+.tgp-aw-330{--aw:330px}
+.tgp-aw-332{--aw:332px}
+.tgp-aw-334{--aw:334px}
+.tgp-aw-336{--aw:336px}
+.tgp-aw-338{--aw:338px}
+.tgp-aw-340{--aw:340px}
+.tgp-aw-342{--aw:342px}
+.tgp-aw-344{--aw:344px}
+.tgp-aw-346{--aw:346px}
+.tgp-aw-348{--aw:348px}
+.tgp-aw-350{--aw:350px}
+.tgp-aw-352{--aw:352px}
+.tgp-aw-354{--aw:354px}
+.tgp-aw-356{--aw:356px}
+.tgp-aw-358{--aw:358px}
+.tgp-aw-360{--aw:360px}
+.tgp-aw-362{--aw:362px}
+.tgp-aw-364{--aw:364px}
+.tgp-aw-366{--aw:366px}
+.tgp-aw-368{--aw:368px}
+.tgp-aw-370{--aw:370px}
+.tgp-aw-372{--aw:372px}
+.tgp-aw-374{--aw:374px}
+.tgp-aw-376{--aw:376px}
+.tgp-aw-378{--aw:378px}
+.tgp-aw-380{--aw:380px}
+.tgp-aw-382{--aw:382px}
+.tgp-aw-384{--aw:384px}
+.tgp-aw-386{--aw:386px}
+.tgp-aw-388{--aw:388px}
+.tgp-aw-390{--aw:390px}
+.tgp-aw-392{--aw:392px}
+.tgp-aw-394{--aw:394px}
+.tgp-aw-396{--aw:396px}
+.tgp-aw-398{--aw:398px}
+.tgp-aw-400{--aw:400px}
 
 /* Gauge cells (BarGaugeCell): the bar needs a width in a content-sized
    column; the value sits after it. */
 .tgp-gc { display: flex; align-items: center; gap: 8px; }
 .tgp-gc .sf-meter { flex: 1 1 0; width: 0; min-width: 3em; }
-/* Content-aware widths (tgp-fit): a gauge column is TableNG's graphical
-   default, 150px with the cell's padding (tg-c: 20px), or its header. */
-.tgp-fit .tgp-gc { min-width: 130px; }
 .tgp-gc .sf-meter,
 .tgp-gc .sf-mt-track { height: 14px; border-radius: 3px; }
-/* The value box is at least the column's longest value wide (0.6em a character:
-   the monospace advance), and never narrower than its own text. */
+/* The value box is at least the column's longest value wide (N x 4px, the
+   value measured in the cell font by table.luau textWidth), and never
+   narrower than its own text. */
 .tgp-gc-v { flex: none; text-align: right; white-space: nowrap; }
-.tgp-gw-0 { min-width: 0em; }
-.tgp-gw-1 { min-width: 0.6em; }
-.tgp-gw-2 { min-width: 1.2em; }
-.tgp-gw-3 { min-width: 1.8em; }
-.tgp-gw-4 { min-width: 2.4em; }
-.tgp-gw-5 { min-width: 3em; }
-.tgp-gw-6 { min-width: 3.6em; }
-.tgp-gw-7 { min-width: 4.2em; }
-.tgp-gw-8 { min-width: 4.8em; }
-.tgp-gw-9 { min-width: 5.4em; }
-.tgp-gw-10 { min-width: 6em; }
-.tgp-gw-11 { min-width: 6.6em; }
-.tgp-gw-12 { min-width: 7.2em; }
-.tgp-gw-13 { min-width: 7.8em; }
-.tgp-gw-14 { min-width: 8.4em; }
-.tgp-gw-15 { min-width: 9em; }
-.tgp-gw-16 { min-width: 9.6em; }
-.tgp-gw-17 { min-width: 10.2em; }
-.tgp-gw-18 { min-width: 10.8em; }
-.tgp-gw-19 { min-width: 11.4em; }
-.tgp-gw-20 { min-width: 12em; }
-.tgp-gw-21 { min-width: 12.6em; }
-.tgp-gw-22 { min-width: 13.2em; }
-.tgp-gw-23 { min-width: 13.8em; }
-.tgp-gw-24 { min-width: 14.4em; }
+.tgp-gw-0 { min-width: 0px; }
+.tgp-gw-1 { min-width: 4px; }
+.tgp-gw-2 { min-width: 8px; }
+.tgp-gw-3 { min-width: 12px; }
+.tgp-gw-4 { min-width: 16px; }
+.tgp-gw-5 { min-width: 20px; }
+.tgp-gw-6 { min-width: 24px; }
+.tgp-gw-7 { min-width: 28px; }
+.tgp-gw-8 { min-width: 32px; }
+.tgp-gw-9 { min-width: 36px; }
+.tgp-gw-10 { min-width: 40px; }
+.tgp-gw-11 { min-width: 44px; }
+.tgp-gw-12 { min-width: 48px; }
+.tgp-gw-13 { min-width: 52px; }
+.tgp-gw-14 { min-width: 56px; }
+.tgp-gw-15 { min-width: 60px; }
+.tgp-gw-16 { min-width: 64px; }
+.tgp-gw-17 { min-width: 68px; }
+.tgp-gw-18 { min-width: 72px; }
+.tgp-gw-19 { min-width: 76px; }
+.tgp-gw-20 { min-width: 80px; }
+.tgp-gw-21 { min-width: 84px; }
+.tgp-gw-22 { min-width: 88px; }
+.tgp-gw-23 { min-width: 92px; }
+.tgp-gw-24 { min-width: 96px; }
+.tgp-gw-25 { min-width: 100px; }
+.tgp-gw-26 { min-width: 104px; }
+.tgp-gw-27 { min-width: 108px; }
+.tgp-gw-28 { min-width: 112px; }
+.tgp-gw-29 { min-width: 116px; }
+.tgp-gw-30 { min-width: 120px; }
+.tgp-gw-31 { min-width: 124px; }
+.tgp-gw-32 { min-width: 128px; }
+.tgp-gw-33 { min-width: 132px; }
+.tgp-gw-34 { min-width: 136px; }
+.tgp-gw-35 { min-width: 140px; }
+.tgp-gw-36 { min-width: 144px; }
+.tgp-gw-37 { min-width: 148px; }
+.tgp-gw-38 { min-width: 152px; }
+.tgp-gw-39 { min-width: 156px; }
+.tgp-gw-40 { min-width: 160px; }
+.tgp-gw-41 { min-width: 164px; }
+.tgp-gw-42 { min-width: 168px; }
+.tgp-gw-43 { min-width: 172px; }
+.tgp-gw-44 { min-width: 176px; }
+.tgp-gw-45 { min-width: 180px; }
+.tgp-gw-46 { min-width: 184px; }
+.tgp-gw-47 { min-width: 188px; }
+.tgp-gw-48 { min-width: 192px; }
+.tgp-gw-49 { min-width: 196px; }
+.tgp-gw-50 { min-width: 200px; }
 
-/* Panel grids (the Zabbix problems list): tracks may shrink to their cells'
-   minimum, which is 0 for text (tg-c min-width: 0, headers clip) but, for
-   gauge cells, the padding, the bar's 3em minimum, the gap and tgp-gw-N:
-   5.5em + 0.6em a value character. */
+/* Table grids: tg-cols-N sets the column count, --tgp-n, for the tracks
+   below. Panel grids (the Zabbix problems list): tracks may shrink to their
+   cells' minimum, which is 0 for text (tg-c min-width: 0, headers clip) but,
+   for gauge cells, the 20px padding, the bar's 3em minimum, the 8px gap and
+   tgp-gw-N. */
+.tgp-table .tg-cols-1 { --tgp-n: 1; }
+.tgp-table .tg-cols-2 { --tgp-n: 2; }
+.tgp-table .tg-cols-3 { --tgp-n: 3; }
+.tgp-table .tg-cols-4 { --tgp-n: 4; }
+.tgp-table .tg-cols-5 { --tgp-n: 5; }
+.tgp-table .tg-cols-6 { --tgp-n: 6; }
+.tgp-table .tg-cols-7 { --tgp-n: 7; }
+.tgp-table .tg-cols-8 { --tgp-n: 8; }
+.tgp-table .tg-cols-9 { --tgp-n: 9; }
+.tgp-table .tg-cols-10 { --tgp-n: 10; }
+.tgp-table .tg-cols-11 { --tgp-n: 11; }
+.tgp-table .tg-cols-12 { --tgp-n: 12; }
+.tgp-table .tg-cols-13 { --tgp-n: 13; }
+.tgp-table .tg-cols-14 { --tgp-n: 14; }
+.tgp-table .tg-cols-15 { --tgp-n: 15; }
+.tgp-table .tg-cols-16 { --tgp-n: 16; }
+.tgp-table .tg-cols-17 { --tgp-n: 17; }
+.tgp-table .tg-cols-18 { --tgp-n: 18; }
+.tgp-table .tg-cols-19 { --tgp-n: 19; }
+.tgp-table .tg-cols-20 { --tgp-n: 20; }
+.tgp-table .tg-cols-21 { --tgp-n: 21; }
+.tgp-table .tg-cols-22 { --tgp-n: 22; }
+.tgp-table .tg-cols-23 { --tgp-n: 23; }
+.tgp-table .tg-cols-24 { --tgp-n: 24; }
+.tgp-table .tg-cols-25 { --tgp-n: 25; }
+.tgp-table .tg-cols-26 { --tgp-n: 26; }
+.tgp-table .tg-cols-27 { --tgp-n: 27; }
+.tgp-table .tg-cols-28 { --tgp-n: 28; }
+.tgp-table .tg-cols-29 { --tgp-n: 29; }
+.tgp-table .tg-cols-30 { --tgp-n: 30; }
+.tgp-table .tg-cols-31 { --tgp-n: 31; }
+.tgp-table .tg-cols-32 { --tgp-n: 32; }
+.tgp-table .tg-cols-33 { --tgp-n: 33; }
+.tgp-table .tg-cols-34 { --tgp-n: 34; }
+.tgp-table .tg-cols-35 { --tgp-n: 35; }
+.tgp-table .tg-cols-36 { --tgp-n: 36; }
+.tgp-table .tg-cols-37 { --tgp-n: 37; }
+.tgp-table .tg-cols-38 { --tgp-n: 38; }
+.tgp-table .tg-cols-39 { --tgp-n: 39; }
+.tgp-table .tg-cols-40 { --tgp-n: 40; }
+.tgp-table .tg-cols-41 { --tgp-n: 41; }
+.tgp-table .tg-cols-42 { --tgp-n: 42; }
+.tgp-table .tg-cols-43 { --tgp-n: 43; }
+.tgp-table .tg-cols-44 { --tgp-n: 44; }
+.tgp-table .tg-cols-45 { --tgp-n: 45; }
+.tgp-table .tg-cols-46 { --tgp-n: 46; }
+.tgp-table .tg-cols-47 { --tgp-n: 47; }
+.tgp-table .tg-cols-48 { --tgp-n: 48; }
 .tgp-table .tg-h { min-width: 0; }
-.tgp-table .tg-cols-1 { grid-template-columns: repeat(1, minmax(auto, max-content)); }
-.tgp-table .tg-cols-2 { grid-template-columns: repeat(2, minmax(auto, max-content)); }
-.tgp-table .tg-cols-3 { grid-template-columns: repeat(3, minmax(auto, max-content)); }
-.tgp-table .tg-cols-4 { grid-template-columns: repeat(4, minmax(auto, max-content)); }
-.tgp-table .tg-cols-5 { grid-template-columns: repeat(5, minmax(auto, max-content)); }
-.tgp-table .tg-cols-6 { grid-template-columns: repeat(6, minmax(auto, max-content)); }
-.tgp-table .tg-cols-7 { grid-template-columns: repeat(7, minmax(auto, max-content)); }
-.tgp-table .tg-cols-8 { grid-template-columns: repeat(8, minmax(auto, max-content)); }
-.tgp-table .tg-cols-9 { grid-template-columns: repeat(9, minmax(auto, max-content)); }
-.tgp-table .tg-cols-10 { grid-template-columns: repeat(10, minmax(auto, max-content)); }
-.tgp-table .tg-cols-11 { grid-template-columns: repeat(11, minmax(auto, max-content)); }
-.tgp-table .tg-cols-12 { grid-template-columns: repeat(12, minmax(auto, max-content)); }
-.tgp-table .tg-cols-13 { grid-template-columns: repeat(13, minmax(auto, max-content)); }
-.tgp-table .tg-cols-14 { grid-template-columns: repeat(14, minmax(auto, max-content)); }
-.tgp-table .tg-cols-15 { grid-template-columns: repeat(15, minmax(auto, max-content)); }
-.tgp-table .tg-cols-16 { grid-template-columns: repeat(16, minmax(auto, max-content)); }
-.tgp-table .tg-cols-17 { grid-template-columns: repeat(17, minmax(auto, max-content)); }
-.tgp-table .tg-cols-18 { grid-template-columns: repeat(18, minmax(auto, max-content)); }
-.tgp-table .tg-cols-19 { grid-template-columns: repeat(19, minmax(auto, max-content)); }
-.tgp-table .tg-cols-20 { grid-template-columns: repeat(20, minmax(auto, max-content)); }
-.tgp-table .tg-cols-21 { grid-template-columns: repeat(21, minmax(auto, max-content)); }
-.tgp-table .tg-cols-22 { grid-template-columns: repeat(22, minmax(auto, max-content)); }
-.tgp-table .tg-cols-23 { grid-template-columns: repeat(23, minmax(auto, max-content)); }
-.tgp-table .tg-cols-24 { grid-template-columns: repeat(24, minmax(auto, max-content)); }
-.tgp-table .tg-cols-25 { grid-template-columns: repeat(25, minmax(auto, max-content)); }
-.tgp-table .tg-cols-26 { grid-template-columns: repeat(26, minmax(auto, max-content)); }
-.tgp-table .tg-cols-27 { grid-template-columns: repeat(27, minmax(auto, max-content)); }
-.tgp-table .tg-cols-28 { grid-template-columns: repeat(28, minmax(auto, max-content)); }
-.tgp-table .tg-cols-29 { grid-template-columns: repeat(29, minmax(auto, max-content)); }
-.tgp-table .tg-cols-30 { grid-template-columns: repeat(30, minmax(auto, max-content)); }
-.tgp-table .tg-cols-31 { grid-template-columns: repeat(31, minmax(auto, max-content)); }
-.tgp-table .tg-cols-32 { grid-template-columns: repeat(32, minmax(auto, max-content)); }
-.tgp-table .tg-cols-33 { grid-template-columns: repeat(33, minmax(auto, max-content)); }
-.tgp-table .tg-cols-34 { grid-template-columns: repeat(34, minmax(auto, max-content)); }
-.tgp-table .tg-cols-35 { grid-template-columns: repeat(35, minmax(auto, max-content)); }
-.tgp-table .tg-cols-36 { grid-template-columns: repeat(36, minmax(auto, max-content)); }
-.tgp-table .tg-cols-37 { grid-template-columns: repeat(37, minmax(auto, max-content)); }
-.tgp-table .tg-cols-38 { grid-template-columns: repeat(38, minmax(auto, max-content)); }
-.tgp-table .tg-cols-39 { grid-template-columns: repeat(39, minmax(auto, max-content)); }
-.tgp-table .tg-cols-40 { grid-template-columns: repeat(40, minmax(auto, max-content)); }
-.tgp-table .tg-cols-41 { grid-template-columns: repeat(41, minmax(auto, max-content)); }
-.tgp-table .tg-cols-42 { grid-template-columns: repeat(42, minmax(auto, max-content)); }
-.tgp-table .tg-cols-43 { grid-template-columns: repeat(43, minmax(auto, max-content)); }
-.tgp-table .tg-cols-44 { grid-template-columns: repeat(44, minmax(auto, max-content)); }
-.tgp-table .tg-cols-45 { grid-template-columns: repeat(45, minmax(auto, max-content)); }
-.tgp-table .tg-cols-46 { grid-template-columns: repeat(46, minmax(auto, max-content)); }
-.tgp-table .tg-cols-47 { grid-template-columns: repeat(47, minmax(auto, max-content)); }
-.tgp-table .tg-cols-48 { grid-template-columns: repeat(48, minmax(auto, max-content)); }
+.tgp-table .tg-table { grid-template-columns: repeat(var(--tgp-n), minmax(auto, max-content)); }
 
-/* The table panel's grid (tgp-fit) as TableNG sizes it
-   (computeContentAwareColWidths): every column is as wide as its content and
-   header (max-content: an auto column's text is capped at 400px by tgp-cv,
-   custom.width and custom.minWidth are set on its cells below, a gauge cell
-   is 150px or its header), never squeezed into
-   the card: a table wider than the card scrolls sideways in tg-wrap. Tern's
-   grid shrinks a minmax(auto, max-content) track to 0 whatever min-width
-   its cells ask for, so the tracks are plain max-content. Without
-   fixed-width columns (tgp-grow) the columns also share the leftover width,
-   as TableNG grows its auto columns to fill the panel; a stretched
-   custom.width track would leave a gap beside its fixed cells, so tables
-   with one stay packed left. */
-.tgp-fit .tg-cols-1 { grid-template-columns: repeat(1, max-content); }
-.tgp-fit .tg-cols-2 { grid-template-columns: repeat(2, max-content); }
-.tgp-fit .tg-cols-3 { grid-template-columns: repeat(3, max-content); }
-.tgp-fit .tg-cols-4 { grid-template-columns: repeat(4, max-content); }
-.tgp-fit .tg-cols-5 { grid-template-columns: repeat(5, max-content); }
-.tgp-fit .tg-cols-6 { grid-template-columns: repeat(6, max-content); }
-.tgp-fit .tg-cols-7 { grid-template-columns: repeat(7, max-content); }
-.tgp-fit .tg-cols-8 { grid-template-columns: repeat(8, max-content); }
-.tgp-fit .tg-cols-9 { grid-template-columns: repeat(9, max-content); }
-.tgp-fit .tg-cols-10 { grid-template-columns: repeat(10, max-content); }
-.tgp-fit .tg-cols-11 { grid-template-columns: repeat(11, max-content); }
-.tgp-fit .tg-cols-12 { grid-template-columns: repeat(12, max-content); }
-.tgp-fit .tg-cols-13 { grid-template-columns: repeat(13, max-content); }
-.tgp-fit .tg-cols-14 { grid-template-columns: repeat(14, max-content); }
-.tgp-fit .tg-cols-15 { grid-template-columns: repeat(15, max-content); }
-.tgp-fit .tg-cols-16 { grid-template-columns: repeat(16, max-content); }
-.tgp-fit .tg-cols-17 { grid-template-columns: repeat(17, max-content); }
-.tgp-fit .tg-cols-18 { grid-template-columns: repeat(18, max-content); }
-.tgp-fit .tg-cols-19 { grid-template-columns: repeat(19, max-content); }
-.tgp-fit .tg-cols-20 { grid-template-columns: repeat(20, max-content); }
-.tgp-fit .tg-cols-21 { grid-template-columns: repeat(21, max-content); }
-.tgp-fit .tg-cols-22 { grid-template-columns: repeat(22, max-content); }
-.tgp-fit .tg-cols-23 { grid-template-columns: repeat(23, max-content); }
-.tgp-fit .tg-cols-24 { grid-template-columns: repeat(24, max-content); }
-.tgp-fit .tg-cols-25 { grid-template-columns: repeat(25, max-content); }
-.tgp-fit .tg-cols-26 { grid-template-columns: repeat(26, max-content); }
-.tgp-fit .tg-cols-27 { grid-template-columns: repeat(27, max-content); }
-.tgp-fit .tg-cols-28 { grid-template-columns: repeat(28, max-content); }
-.tgp-fit .tg-cols-29 { grid-template-columns: repeat(29, max-content); }
-.tgp-fit .tg-cols-30 { grid-template-columns: repeat(30, max-content); }
-.tgp-fit .tg-cols-31 { grid-template-columns: repeat(31, max-content); }
-.tgp-fit .tg-cols-32 { grid-template-columns: repeat(32, max-content); }
-.tgp-fit .tg-cols-33 { grid-template-columns: repeat(33, max-content); }
-.tgp-fit .tg-cols-34 { grid-template-columns: repeat(34, max-content); }
-.tgp-fit .tg-cols-35 { grid-template-columns: repeat(35, max-content); }
-.tgp-fit .tg-cols-36 { grid-template-columns: repeat(36, max-content); }
-.tgp-fit .tg-cols-37 { grid-template-columns: repeat(37, max-content); }
-.tgp-fit .tg-cols-38 { grid-template-columns: repeat(38, max-content); }
-.tgp-fit .tg-cols-39 { grid-template-columns: repeat(39, max-content); }
-.tgp-fit .tg-cols-40 { grid-template-columns: repeat(40, max-content); }
-.tgp-fit .tg-cols-41 { grid-template-columns: repeat(41, max-content); }
-.tgp-fit .tg-cols-42 { grid-template-columns: repeat(42, max-content); }
-.tgp-fit .tg-cols-43 { grid-template-columns: repeat(43, max-content); }
-.tgp-fit .tg-cols-44 { grid-template-columns: repeat(44, max-content); }
-.tgp-fit .tg-cols-45 { grid-template-columns: repeat(45, max-content); }
-.tgp-fit .tg-cols-46 { grid-template-columns: repeat(46, max-content); }
-.tgp-fit .tg-cols-47 { grid-template-columns: repeat(47, max-content); }
-.tgp-fit .tg-cols-48 { grid-template-columns: repeat(48, max-content); }
-.tgp-fit.tgp-grow .tg-table { justify-content: normal; }
-.tgp-fit.tgp-grow .tg-cols-1 { grid-template-columns: repeat(1, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-2 { grid-template-columns: repeat(2, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-3 { grid-template-columns: repeat(3, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-4 { grid-template-columns: repeat(4, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-5 { grid-template-columns: repeat(5, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-6 { grid-template-columns: repeat(6, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-7 { grid-template-columns: repeat(7, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-8 { grid-template-columns: repeat(8, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-9 { grid-template-columns: repeat(9, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-10 { grid-template-columns: repeat(10, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-11 { grid-template-columns: repeat(11, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-12 { grid-template-columns: repeat(12, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-13 { grid-template-columns: repeat(13, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-14 { grid-template-columns: repeat(14, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-15 { grid-template-columns: repeat(15, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-16 { grid-template-columns: repeat(16, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-17 { grid-template-columns: repeat(17, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-18 { grid-template-columns: repeat(18, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-19 { grid-template-columns: repeat(19, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-20 { grid-template-columns: repeat(20, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-21 { grid-template-columns: repeat(21, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-22 { grid-template-columns: repeat(22, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-23 { grid-template-columns: repeat(23, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-24 { grid-template-columns: repeat(24, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-25 { grid-template-columns: repeat(25, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-26 { grid-template-columns: repeat(26, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-27 { grid-template-columns: repeat(27, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-28 { grid-template-columns: repeat(28, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-29 { grid-template-columns: repeat(29, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-30 { grid-template-columns: repeat(30, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-31 { grid-template-columns: repeat(31, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-32 { grid-template-columns: repeat(32, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-33 { grid-template-columns: repeat(33, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-34 { grid-template-columns: repeat(34, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-35 { grid-template-columns: repeat(35, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-36 { grid-template-columns: repeat(36, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-37 { grid-template-columns: repeat(37, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-38 { grid-template-columns: repeat(38, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-39 { grid-template-columns: repeat(39, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-40 { grid-template-columns: repeat(40, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-41 { grid-template-columns: repeat(41, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-42 { grid-template-columns: repeat(42, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-43 { grid-template-columns: repeat(43, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-44 { grid-template-columns: repeat(44, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-45 { grid-template-columns: repeat(45, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-46 { grid-template-columns: repeat(46, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-47 { grid-template-columns: repeat(47, minmax(max-content, auto)); }
-.tgp-fit.tgp-grow .tg-cols-48 { grid-template-columns: repeat(48, minmax(max-content, auto)); }
+/* The table panel's grid with table.autoColumnWidths on (tgp-fit) is drawn
+   with flex rows: see tgp-aw-N above. */
 
 /* The table panel's grid with table.autoColumnWidths off (tgp-even,
    computeColWidths): the columns share the card's width, a custom.width one
    at its width, the others at least custom.minWidth or 150px (tgp-cmin-N on
    their cells), their text cut short; past the floors the table scrolls
    sideways. */
-.tgp-even .tg-table { justify-content: normal; }
-.tgp-even .tg-cols-1 { grid-template-columns: repeat(1, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-2 { grid-template-columns: repeat(2, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-3 { grid-template-columns: repeat(3, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-4 { grid-template-columns: repeat(4, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-5 { grid-template-columns: repeat(5, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-6 { grid-template-columns: repeat(6, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-7 { grid-template-columns: repeat(7, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-8 { grid-template-columns: repeat(8, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-9 { grid-template-columns: repeat(9, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-10 { grid-template-columns: repeat(10, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-11 { grid-template-columns: repeat(11, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-12 { grid-template-columns: repeat(12, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-13 { grid-template-columns: repeat(13, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-14 { grid-template-columns: repeat(14, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-15 { grid-template-columns: repeat(15, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-16 { grid-template-columns: repeat(16, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-17 { grid-template-columns: repeat(17, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-18 { grid-template-columns: repeat(18, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-19 { grid-template-columns: repeat(19, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-20 { grid-template-columns: repeat(20, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-21 { grid-template-columns: repeat(21, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-22 { grid-template-columns: repeat(22, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-23 { grid-template-columns: repeat(23, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-24 { grid-template-columns: repeat(24, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-25 { grid-template-columns: repeat(25, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-26 { grid-template-columns: repeat(26, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-27 { grid-template-columns: repeat(27, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-28 { grid-template-columns: repeat(28, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-29 { grid-template-columns: repeat(29, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-30 { grid-template-columns: repeat(30, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-31 { grid-template-columns: repeat(31, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-32 { grid-template-columns: repeat(32, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-33 { grid-template-columns: repeat(33, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-34 { grid-template-columns: repeat(34, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-35 { grid-template-columns: repeat(35, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-36 { grid-template-columns: repeat(36, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-37 { grid-template-columns: repeat(37, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-38 { grid-template-columns: repeat(38, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-39 { grid-template-columns: repeat(39, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-40 { grid-template-columns: repeat(40, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-41 { grid-template-columns: repeat(41, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-42 { grid-template-columns: repeat(42, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-43 { grid-template-columns: repeat(43, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-44 { grid-template-columns: repeat(44, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-45 { grid-template-columns: repeat(45, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-46 { grid-template-columns: repeat(46, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-47 { grid-template-columns: repeat(47, minmax(auto, 1fr)); }
-.tgp-even .tg-cols-48 { grid-template-columns: repeat(48, minmax(auto, 1fr)); }
+.tgp-even .tg-table { justify-content: normal; grid-template-columns: repeat(var(--tgp-n), minmax(auto, 1fr)); }
 
 /* EmptyTablePlaceholder: centered under the header in text.secondary. */
 .tgp-table-empty { padding: 2em 0; text-align: center; color: var(--sf-c-muted); }
 
 /* color-background cells (and applyToRow rows): Grafana's solid color, or
    a 120deg gradient from a darker copy of it, with contrasting text; the
-   fill covers the whole cell (tg-c padding: 2px 14px 2px 6px). */
+   fill covers the whole cell (tg-c padding: 2px 7px 2px 6px). */
 .tgp-cbg {
-	margin: -2px -14px -2px -6px;
-	padding: 2px 14px 2px 6px;
+	margin: -2px -7px -2px -6px;
+	padding: 2px 7px 2px 6px;
 	color: rgb(247, 248, 250);
 	--tgp-cbg: var(--t3);
 	background: var(--tgp-cbg);
@@ -438,9 +704,10 @@
 
 /* Table cells (lib/panels/table.luau): an auto column's text is at most
    400px (TableNG MAX_AUTO_WIDTH); custom.width fixes a column (tgp-cw-N,
-   N x 10px), custom.minWidth floors it (tgp-cmin-N). */
-.tgp-cv { max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tgp-table .tg-c[class*="tgp-cw-"] .tgp-cv { max-width: 100%; }
+   N x 10px, with tgp-wfix lifting that cap), as its content width does
+   (tgp-aw-N); custom.minWidth floors it (tgp-cmin-N). */
+.tgp-cv { max-width: 400px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.tgp-wfix .tgp-cv { max-width: none; }
 
 /* Data links: the cell reads as a link. */
 .tgp-dlink { color: var(--sf-c-link); cursor: pointer; }

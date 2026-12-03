@@ -8,8 +8,9 @@
 --
 -- promtool writes verdicts to stdout and failures to stderr; Tern feeds both
 -- as one stream in the order written. Prometheus 2.53 heads every test file
--- with `Unit Testing:  <file>`; 3.x prints no header, so its verdicts map onto
--- the file arguments in order.
+-- with `Unit Testing:  <file>` and 3.16 with `Processing test file: <file>`;
+-- 3.0 to 3.15 print no header, so their verdicts map onto the file arguments
+-- in order.
 
 local EnvModule = require("../env")
 local LensTypes = require("./types")
@@ -379,7 +380,7 @@ local function readTest(lines: { string }, report: Report)
 		if file and file.verdict == "pending" then
 			return file
 		end
-		-- 3.x: no header, a verdict starts the next file.
+		-- 3.0 to 3.15: no header, a verdict starts the next file.
 		local fresh = newFile(nil)
 		table.insert(report.files, fresh)
 		current = fresh
@@ -387,6 +388,7 @@ local function readTest(lines: { string }, report: Report)
 	end
 	for _, raw in lines do
 		local header = string.match(raw, "^Unit Testing:%s+(.+)$")
+			or string.match(raw, "^Processing test file:%s+(.+)$")
 		local warning = string.match(raw, "^  WARNING: (.+)$")
 		if header then
 			closeFailure(current, block)
@@ -422,7 +424,7 @@ function M.build(inv: Invocation, lines: { string }): Report
 	local report: Report = { files = {}, notes = {}, unparsed = 0 }
 	if inv.command == "test-rules" then
 		readTest(lines, report)
-		-- 3.x names no files: they are the arguments, in order, when they
+		-- 3.0 to 3.15 name no files: they are the arguments, in order, when they
 		-- account for every verdict (an unexpanded glob does not).
 		local unnamed = 0
 		for _, f in report.files do

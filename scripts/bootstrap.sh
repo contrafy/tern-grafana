@@ -10,8 +10,8 @@ BIN="$TOOLS/bin"
 STAMPS="$TOOLS/stamps"
 TYPES="$TOOLS/types"
 
-# Tern's own Luau (0.9.16 embeds luau0-src 0.22.0+luau740): `make test` runs the specs under its native code
-# generator too, so they meet the same compiler bugs Tern does. Move this pin with Tern's.
+# Tern's own Luau (0.9.16 and 0.9.33 embed luau0-src 0.22.0+luau740): `make test` runs the specs under its native
+# code generator too, so they meet the same compiler bugs Tern does. Move this pin with Tern's.
 LUAU_VERSION=0.740
 LUAU_LSP_VERSION=1.70.1
 STYLUA_VERSION=2.5.2
@@ -20,8 +20,8 @@ OXIPNG_VERSION=10.2.1
 # pngquant.org publishes prebuilt binaries only under unversioned URLs; the
 # pinned checksum makes bootstrap fail closed if upstream replaces them.
 PNGQUANT_VERSION=3.0.3
-TERN_SDK_COMMIT=ba85dce9974c00321eea0bd0b644219c37e21b59
-TERN_TYPES_SHA256=2a4d536563f5fd6670d124dd892f6086db4adf5c46ad1db3bd6b239caade32c7
+TERN_SDK_COMMIT=25444b122bfb8b9fe01829e3fde16d5f74791474
+TERN_TYPES_SHA256=91bfe0a5971482edb09374d4090d5da61cc28f0746d0c2acc73d22679f685575
 
 die() {
 	printf 'bootstrap: %s\n' "$*" >&2
