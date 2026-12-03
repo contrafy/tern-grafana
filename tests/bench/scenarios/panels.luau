@@ -161,6 +161,27 @@ local function timezoneCases(): { Case }
 				end)
 			)
 		end
+		-- Grafana 13 with table.autoColumnWidths: every auto column sized
+		-- from up to 100 sampled cells and its header (content-aware widths).
+		local o = {
+			key = "p",
+			from_ms = TO - N * 60000,
+			to_ms = TO,
+			width = W,
+			height = 300,
+			source = panel,
+			offset_min = 0,
+			features = { ["table.autoColumnWidths"] = true },
+		}
+		Bench.put(
+			m,
+			"render_auto_widths",
+			Bench.sample(opts.warmup, opts.iters, function()
+				return nil
+			end, function()
+				render(panel, frames, e, o)
+			end)
+		)
 		return m
 	end
 	local function seriesCase(opts: any): { [string]: any }?

@@ -39,7 +39,7 @@ The harness is `tests/bench/` (`run.luau` runner, `scenarios/*.luau`, `lib/bench
 | `dashboard/alert-states-adhoc`, `alert-states-plain` | tern-alert-states (built-in "Annotations & Alerts" layer, a Prometheus layer, a disabled one) with tern-fid2-adhoc's datasource and ad hoc variables (three filters), its three time series repeated to 12 panels of 10 series x 360 points; the built-in layer answers 300 annotations (points, regions, alert state changes), the rules request the recorded rules (panel 2 firing). `plain` is the same dashboard without ad hoc variables and the Prometheus layer, its annotation and rules requests answered empty: the difference is what layers, alert states and filters cost |
 | `dashboard/tern-s4-json` | The recorded JSON API dashboard (gauges, stats, a time series grouped by city, a table), every datasource proxy request answered from its capture |
 | `panel/timeseries-window-3y` | One time series panel, a 6 h range over 5 series of three years of hourly samples (a query without a time filter): all but a few samples lie outside the range |
-| `panel/timezone-table-10k`, `timezone-timeseries-10k` | A table with a 10k-row time column and a time series of 10k samples, a minute apart across the March 2026 DST change, in `utc` and in `America/New_York` (offset looked up per value) |
+| `panel/timezone-table-10k`, `timezone-timeseries-10k` | A table with a 10k-row time column and a time series of 10k samples, a minute apart across the March 2026 DST change, in `utc` and in `America/New_York` (offset looked up per value); the table also as Grafana 13 sizes it with `table.autoColumnWidths` on (`render_auto_widths`: each column from up to 100 sampled cells and its header) |
 | `panel/dynamictext-50` | tern-s4-dynamictext panels 1 and 2 (Handlebars, inline HTML styles, markdown) rendered once per row over 50 rows |
 | `panel/zabbix-problems-500` | `job`: the Zabbix datasource job for tern-s4-zabbix panel 7 on the recorded API answers; `render`: the Problems panel (table layout) over 500 problems built from the recorded ones |
 | `panel/json-api-2000` | tern-s4-json panels 6 (time series grouped by city) and 7 (table): the JSON API datasource job on a 2000-entry forecast document (`job_*`; it parses the document itself with `lib/datasources/jsonpath`, outside `Env.decode`, so `nodecode` includes that parse), then the render |
@@ -330,3 +330,17 @@ without decode.
   cell, header and `tgp-cv` box has the same rect before and after (106 of 106 on Tern Table Cells), legend rows keep
   21 px and their columns, and the screenshots show the same fonts, colors and alignment; the only rects that moved
   belong to a legend whose live series changed between the runs.
+
+## 0.8.0 against 0.7.0
+
+2026-12-03, Apple M5, luau `--codegen`, load average 13-25 (other workloads on the machine). 0.7.0: `git archive
+v0.7.0` in a temporary directory with this harness and fixtures. Two interleaved full runs of each tree; differences
+under about 15% at this load are noise. No scenario moved beyond that except the ones below, and none of the
+dashboard, query, settings or IRM scenarios got slower: tern-panels refresh 7.07 / 8.23 -> 7.96 / 4.20 ms,
+tern-all-panels 20.0 / 13.2 -> 18.8 / 11.4 ms, the large dashboard within noise.
+
+| Scenario | Metric | 0.7.0 | 0.8.0 | Why |
+| --- | --- | --- | --- | --- |
+| timezone-table-10k | render, UTC (median / min, 100 iterations) | 1.05 / 0.96 | 1.18 / 1.01 | Within this load's spread (the two full runs read 1.19 / 1.42 against 1.39 / 1.42) |
+| timezone-table-10k | render with `table.autoColumnWidths` | 1.02 / 0.95 | 1.52 / 1.19 | Grafana 13 parity: each column's width is estimated from up to 100 sampled cells (display-formatted) and its header, as TableNG does; 0.7.0 let the browser size columns from their content |
+| compat/100-dashboards | scan and one paint (two runs) | 19.0 / 8.7 | 12.3 / 15.0 | Noise: the two runs of each tree cross; the compat path did not change this round |
