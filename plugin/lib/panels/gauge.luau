@@ -5,7 +5,7 @@
 --
 -- Gauge: one SVG radial gauge (lib/render/svg_gauge) per field display
 -- value (lib/panels/values), laid out like VizRepeater's autoGrid. Grafana
--- 12 with the newGauge feature toggle, and every Grafana 13, draws gauge/v2
+-- 12.3+ with the newGauge feature toggle, and every Grafana 13, draws gauge/v2
 -- (RadialGauge: shape, barWidthFactor, barShape, segmentCount/Spacing,
 -- neutral, sparkline, effects.gradient for thresholds and continuous
 -- schemes, endpointMarker on rounded bars, textMode, text sizes); otherwise
@@ -625,7 +625,9 @@ function M.specs(panel: any, frames: { Frame }, env: Env, opts: Common.Options):
 		if look.sparkline and v.spark then
 			spec.spark = sparkOf(v.spark, item.config.min, item.config.max)
 			spec.spark_class = valueClass
-			spec.spark_highlight = v.spark.highlight
+			-- RadialSparkline passes showHighlights from 12.4 on; 12.3's draws
+			-- the line alone.
+			spec.spark_highlight = if Common.grafanaAtLeast(opts, 12, 4) then v.spark.highlight else nil
 		end
 		table.insert(out, spec)
 	end

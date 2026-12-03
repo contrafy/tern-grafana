@@ -200,6 +200,7 @@ local function nativeBody(
 		and memo.extra_gen == ps.extra_gen
 		and memo.live == live
 		and memo.features == s.settings.features
+		and memo.version == s.settings.version
 		and memo.annotations == annotations
 		and memo.from_ms == (if pr then pr.from_ms else nil)
 		and memo.to_ms == (if pr then pr.to_ms else nil)
@@ -242,6 +243,7 @@ local function nativeBody(
 		),
 		base_url = Core.browserBase(s),
 		features = s.settings.features,
+		grafana_version = s.settings.version,
 		annotations = annotations,
 		show_labels = labels,
 		-- The panel JSON before the title was replaced: the registry's
@@ -287,6 +289,7 @@ local function nativeBody(
 		extra_gen = ps.extra_gen,
 		live = live,
 		features = s.settings.features,
+		version = s.settings.version,
 		annotations = annotations,
 		from_ms = if pr then pr.from_ms else nil,
 		to_ms = if pr then pr.to_ms else nil,
@@ -601,34 +604,64 @@ local function layoutNode(
 	return ui.col(children, props)
 end
 
--- A dropdown chip's caret (Grafana's angle-down).
-M.CARET = "▾"
+-- DashboardLinks' icons (Nerd Font, Material Design): a "link"'s icon key
+-- through LINK_ICON_MAP (external-link-alt, apps, question-circle,
+-- info-circle, bolt, file-alt, cloud), a dashboards dropdown's bars and a
+-- listed dashboard's apps.
+M.LINK_ICONS = {
+	["external link"] = M.LINK_GLYPH,
+	dashboard = utf8.char(0xF11D9),
+	question = utf8.char(0xF0625),
+	info = utf8.char(0xF02FD),
+	bolt = utf8.char(0xF140C),
+	doc = utf8.char(0xF09EE),
+	cloud = utf8.char(0xF0163),
+} :: { [string]: string }
+M.BARS_GLYPH = utf8.char(0xF035C)
+M.APPS_GLYPH = M.LINK_ICONS.dashboard
 
--- DashboardLinksControls after the variables: a "link" is a button, a
--- "dashboards" link a dropdown of its dashboards or a button per dashboard.
+-- DashboardLinksControls after the variables: a "link" is a button with
+-- its icon, a "dashboards" link a dropdown (bars before the title, no
+-- tooltip) of its dashboards or a button per dashboard (apps). Grafana's
+-- DashboardLinkButton puts a 16 px icon 8 px before the title; the
+-- dropdown's bars sit 4 px before it (dashboard.css tg-dash-dlink).
 local function linkChips(s: State, env: Env, chips: { Node })
-	local function chip(key: string, text: string, tooltip: string?, action: string)
+	local function chip(key: string, glyph: string?, text: string, tooltip: string?, action: string, bars: boolean?)
+		local c: { Node } = {}
+		if glyph then
+			table.insert(
+				c,
+				{ k = "el", p = { tag = "span", class = "tg-dash-icon" }, c = { ui.text({ ui.span(glyph, "icon") }) } }
+			)
+		end
+		if text ~= "" then
+			table.insert(c, ui.text({ ui.span(text, "strong") }))
+		end
 		table.insert(chips, {
 			k = "el",
-			p = { tag = "span", key = key, class = "tg-dash-var", title = tooltip, actions = { click = action } },
-			c = { ui.text({ ui.span(text, "strong") }) },
+			p = {
+				tag = "span",
+				key = key,
+				class = if bars then "tg-dash-var tg-dash-dlink tg-dash-bars" else "tg-dash-var tg-dash-dlink",
+				title = tooltip,
+				actions = { click = action },
+			},
+			c = c,
 		})
 	end
 	for i, l in State.dashboardLinks(s, env) do
 		if l.kind == "link" then
-			chip("dl." .. i, if l.title == "" then l.url else l.title, l.tooltip, "dl=" .. i)
+			local glyph = if l.icon then M.LINK_ICONS[l.icon :: string] else nil
+			-- An untitled link is its icon alone; without one, its URL.
+			local text = if l.title == "" and glyph == nil then l.url else l.title
+			chip("dl." .. i, glyph, text, l.tooltip, "dl=" .. i)
 		elseif l.dropdown then
-			chip(
-				"dl." .. i,
-				(if l.title == "" then "Dashboards" else l.title) .. " " .. M.CARET,
-				l.tooltip,
-				"dls=" .. i
-			)
+			chip("dl." .. i, M.BARS_GLYPH, l.title, nil, "dls=" .. i, true)
 		else
 			local hits = s.dash_hits[i]
 			if hits then
 				for n, h in hits do
-					chip(string.format("dl.%d.%d", i, n), h.title, l.tooltip, string.format("dl=%d:%d", i, n))
+					chip(string.format("dl.%d.%d", i, n), M.APPS_GLYPH, h.title, nil, string.format("dl=%d:%d", i, n))
 				end
 			end
 		end

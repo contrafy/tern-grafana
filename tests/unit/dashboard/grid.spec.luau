@@ -60,6 +60,28 @@ local function byKey(h: Harness, key: string): any
 	)
 end
 
+-- The text of a node's spans, depth first.
+local function spanText(node: any): string
+	local acc: { string } = {}
+	local function walk(n: any)
+		if type(n) ~= "table" then
+			return
+		end
+		if type(n.p) == "table" and type(n.p.spans) == "table" then
+			for _, sp in n.p.spans do
+				if type(sp) == "table" and type(sp.t) == "string" then
+					table.insert(acc, sp.t)
+				end
+			end
+		end
+		for _, c in n.c or {} do
+			walk(c)
+		end
+	end
+	walk(node)
+	return table.concat(acc)
+end
+
 -- The band (row node) holding panel `key`'s card.
 local function bandOf(h: Harness, key: string): any
 	local view = View.view(h.s, h.env) :: any
@@ -154,6 +176,31 @@ for _, version in S.VERSIONS do
 				"http://localhost:3000/explore?orgId=1&from=now-1h&to=now&var-ds=prom3&var-integration=%24__all"
 			)
 			expect(byKey(h, "dl.3").p.actions.click).toBe("dls=3")
+		end)
+
+		-- DashboardLinkRenderer draws a link's icon (LINK_ICON_MAP: doc is
+		-- file-alt, bolt is bolt) before its title; a dashboards dropdown is
+		-- the bars icon and its title, never the link's own icon or a caret,
+		-- and an untitled one is the icon alone.
+		it("draws each dashboard link's icon before its title", function()
+			local h = start(version)
+			local function parts(key: string): { string }
+				local out: { string } = {}
+				for _, c in byKey(h, key).c do
+					table.insert(out, spanText(c))
+				end
+				return out
+			end
+			expect(parts("dl.1")).toEqual({ View.LINK_ICONS.doc, "Docs" })
+			expect(parts("dl.2")).toEqual({
+				View.LINK_ICONS.bolt,
+				"Explore {email,pagerduty,slack,webhook,wechat,webex}",
+			})
+			expect(parts("dl.3")).toEqual({ View.BARS_GLYPH, "Tern" })
+			expect(byKey(h, "dl.3").p.title).toBeNil()
+			local d = h.s.dashboard :: any
+			d.links[3].title = ""
+			expect(parts("dl.3")).toEqual({ View.BARS_GLYPH })
 		end)
 
 		it("opens a link in the browser and lists a dashboards link's dashboards but this one", function()

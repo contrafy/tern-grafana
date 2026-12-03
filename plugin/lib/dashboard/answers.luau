@@ -142,6 +142,7 @@ function M.onSettings(s: State, response: any, env: Env, effects: { Effect })
 			renderer = fs.renderer_available == true,
 			datasources = Queries.frontendDatasources(response, env),
 			features = Queries.frontendFeatures(response, env),
+			version = fs.version,
 			major = Queries.major(fs.version),
 			pending_flags = pending,
 		}

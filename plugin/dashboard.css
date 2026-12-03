@@ -14,6 +14,23 @@
 	border-color: var(--accent);
 }
 
+/* Dashboard link chips (DashboardLinkButton): a 16 px icon 8 px before the
+   title, a dashboards dropdown's bars 4 px before it. */
+.tg-dash-dlink {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tg-dash-bars {
+	gap: 4px;
+}
+
+.tg-dash-icon {
+	font-size: 16px;
+	line-height: 1;
+}
+
 /* Row headers toggle their row. */
 .tg-dash-row {
 	cursor: pointer;

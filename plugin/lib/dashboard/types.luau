@@ -124,7 +124,8 @@ export type Settings = {
 	datasources: { Queries.Datasource },
 	-- Grafana's frontend feature toggles that are on.
 	features: { [string]: boolean },
-	-- Grafana's major version (buildInfo.version); nil while unknown.
+	-- Grafana's version (buildInfo.version) and its major; nil while unknown.
+	version: string?,
 	major: number?,
 	-- OpenFeature flag evaluations still unanswered (Queries.flagRequest).
 	pending_flags: number?,
