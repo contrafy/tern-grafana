@@ -223,6 +223,20 @@ Observed on the pinned versions; the plugin must handle these, and the fixtures 
   succeeds; every other `tern-all-panels` panel renders.
 - logcli 3.7.x reports an empty version string (`logcli --version`); its fixture directory uses the
   pinned image tag.
+- Prometheus 3.16 answers every HTTP API the fixtures record (the 42 GET captures, replayed with
+  times shifted) with the 3.15 shapes and statuses, so the Prometheus 3 fixtures stay under
+  `prometheus/3.15.0`. Its promtool prints `query`, `check rules` and `check config` output as 3.15
+  does, but `test rules` heads each file with `Processing test file: <file>` (3.0 to 3.15 print no
+  header, 2.53 prints `Unit Testing:  <file>`): `promtool/3.16.0` holds its captures.
+- Loki and logcli 3.7.9 answer like 3.7.8 (same JSON shapes, same CLI output format), so their
+  fixtures stay under `loki/3.7.8` and `logcli/3.7.8`.
+- PostgreSQL 18 gives the `tern-sql` panels the answers PostgreSQL 17 recorded: the same frame
+  schemas and row counts, every value of the queries without a time range, and the per-minute `rps`
+  values recomputed at the recorded timestamps.
+- Zabbix 8.0 takes the requests the plugin sends 7.0 unchanged and answers with the 7.0 shapes plus
+  fields: problems gain `cep_ruleid` and `flags`, their acknowledges `cep_ruleid`, `details` and
+  `maintenanceid`, a trigger's `lastEvent` gains `flags`. Event ids depend on what the server did
+  before the seed, so specs look them up by problem name (`zabbix.luau` `eventid`).
 
 ## Public dashboards
 

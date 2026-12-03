@@ -14,22 +14,38 @@ versions may break).
   `scripts/stack.sh` recreates the postgres container from its seed when the pinned major version changes,
   since Postgres will not start on another major's data. Zabbix fixtures are recorded per Zabbix version
   (`zabbix70_`, `zabbix80_`), and the Zabbix specs run against 7.0 and 8.0 on Grafana 11, 12 and 13.
+- Verified on Tern 0.9.33; the SDK typings are pinned to its release. Tern 0.9.33 shows status segments in the
+  widget bar's "Plugin segments" widget, which users add themselves (palette: Edit widgets…); the docs say how.
+  Terminal output only makes http(s) URLs clickable there, so `tern-grafana://` links open from plugin views, not
+  from a shell (README, Grafana links).
 
 ### Fixed
 
+- An expanded panel fills the pane's height, as Grafana's panel view fills the page: an expanded gauge was
+  drawn at its grid card's height, a third of a tall pane. Gauges sit centered in their card, as Grafana
+  centers them, instead of at its left edge.
+- The promtool lens names each file of a `promtool test rules` run on Prometheus 3.16, which heads files
+  with `Processing test file:`, instead of reporting that line as output it did not understand.
 - The status segments (alerts, watches, IRM) are less likely to be paused by Tern on a busy machine: Tern counts a
   call's waits for the CPU and its native calls against a wall-time cap, so the window now reads one kv summary per
   one-second tick instead of seven per five-second tick, and the status formatter makes no call into Tern at all;
   every summary is still read every five seconds.
+- Carly's context provider no longer loads its modules or reads kv inside its 4 ms budget: it reads the alerts
+  summary the status segments last read, so its first call after the window opens no longer pauses it.
 - Dashboard link chips show Grafana's icons: the link's `icon` before its title, a
   dashboards dropdown's bars (no caret; an untitled dropdown is the icon alone) and a
   listed dashboard's apps icon.
 - The radial gauge's sparkline marks the reducer's sample only on Grafana 12.4 and later,
   read from the server's version; Grafana 12.3's new gauge draws the line alone.
-- Table panels and the Query block's table draw their text in Tern's sans at Grafana's 14 px instead
-  of the monospace font, tracked to Inter's widths, so text Grafana fits (dates, long labels) is no
-  longer cut in Tern; JSON view cells stay monospace and gauge cells size their value box in the
-  same font.
+- Table panels, the Query block's table and the flame graph's top table draw their text in Tern's sans at
+  Grafana's 14 px instead of the monospace font, tracked to Inter's widths, with TableNG's cell padding and
+  proportional digits; JSON view cells stay monospace. With `table.autoColumnWidths` on (Grafana 13), each
+  column takes the width TableNG estimates for it (its longest value's length at Inter's average advance, or
+  its header with the sort icon) instead of its text's exact width, so the same columns fit, and the same text
+  is cut, as in Grafana: public dashboard 11074's Server Resource Overview no longer shows the whole version
+  column Grafana cuts at the panel's edge. Leftover width goes to the columns in Grafana's proportions (by the
+  square root of each column's width, less to number columns) instead of equally, and cut cell text is clipped
+  without an ellipsis, as TableNG clips it.
 
 ## [0.7.0] - 2026-11-24
 
