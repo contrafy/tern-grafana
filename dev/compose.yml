@@ -184,7 +184,7 @@ services:
   # OTLP traces into Tempo. Tempo's metrics generator turns them into span metrics with
   # exemplars (label traceID) remote-written to both Prometheus servers.
   tracegen-frontend:
-    image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.166.0
+    image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.167.0
     depends_on: [tempo]
     command:
       - traces
@@ -198,7 +198,7 @@ services:
       - --telemetry-attributes=http.route="/checkout"
 
   tracegen-payments:
-    image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.166.0
+    image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.167.0
     depends_on: [tempo]
     command:
       - traces
